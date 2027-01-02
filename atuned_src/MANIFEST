@@ -189,6 +189,7 @@ engine/ritfit.js
 engine/firsttests.js
 engine/data/funnelquiz.js
 engine/data/archsaid.js
+engine/data/avsay.js
 ui/meter.js
 ui/resizegate.js
 ui/component.js
@@ -238,6 +239,8 @@ ui/analytics.js
 ui/avdials.js
 ui/mirrorday.js
 ui/avatarui.js
+ui/avmenu.js
+ui/avinsight.js
 ui/avmask.js
 ui/avharm.js
 ui/intakeui.js
@@ -272,6 +275,7 @@ ui/ritbank.js
 ui/ritweek.js
 ui/ritlaw.js
 ui/envfx.js
+ui/avcenter.js
 ui/avstagefx.js
 ui/rit9.js
 ui/affirmui.js

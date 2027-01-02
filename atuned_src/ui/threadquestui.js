@@ -5,10 +5,9 @@
    engine/threadquest.js's and nothing is counted here.
    ============================================================ */
 var TQ_CSS=[
- /* the two columns need the whole row */
  /* rows a little tighter, evenly, so the title, the bar and every pattern
     stand on one computer screen */
- '.qst>.qst-c:has(.qtq){grid-column:1/-1;gap:12px;padding:20px 24px}',
+ '.qst-c:has(.qtq){gap:12px}',
  '.qst-c:has(.qtq) .qst-t{margin:0}',
  '.qst-c:has(.qtq) .qst-l>li{min-height:52px;padding:4px 0}',
  '.qst .qtq-bar{height:4px;border-radius:999px;background:var(--edge);overflow:hidden;flex:none}',

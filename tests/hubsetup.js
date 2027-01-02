@@ -184,8 +184,13 @@ const body = async browser => {
   g('BOTH ANSWERS · several held, and the Avatar page shows them');
   {
     const p = await open(browser);
-    const block = () => p.evaluate(async () => { setTab(TAB.INTAKE); AV.sub = 'becoming'; AV.sig = ''; renderAvatar(); await new Promise(r => setTimeout(r, 300));
-      const h = document.querySelector('#avbody .avkept'); const o = h && { be: [...h.querySelectorAll('[data-avw="be"] li')].map(x => x.textContent), shed: [...h.querySelectorAll('[data-avw="shed"] li')].map(x => x.textContent), w: h.getBoundingClientRect().height, low: h.getBoundingClientRect().bottom }; setTab(TAB.STORY); render(); return o; });
+    /* CHANGED 1 January 2027: the page was redrawn and each side says its own half in Insight (avInsKept, ui/avinsight.js): who
+       they want to become on Becoming, what holds them back on Releasing. Each is read on its own side */
+    const block = () => p.evaluate(async () => { const o = {}; let w = 1e9, low = 0; setTab(TAB.INTAKE);
+      for (const side of ['be', 'rel']) { AV.way = side; AV.sub = 'becoming'; AV.whole = true; AV.seat = null; AV.subav = null; AV.sig = ''; renderAvatar(); await new Promise(r => setTimeout(r, 300));
+        const h = document.querySelector('#insight .avi-kept'); if (!h) continue; const box = h.getBoundingClientRect(); w = Math.min(w, box.width, box.height); low = Math.max(low, box.bottom);
+        o[h.dataset.avw] = [...h.querySelectorAll('li')].map(x => x.textContent); }
+      AV.way = 'be'; setTab(TAB.STORY); render(); return o.be || o.shed ? { be: o.be, shed: o.shed, w, low } : null; });
     ok((await block()) === null, 'nothing kept, nothing drawn');
     await press(p, 'stcd-avatar'); await type(p, 'yes'); await type(p, BE); await type(p, 'yes');
     await type(p, 'I go quiet when it matters.'); await type(p, 'yes');
@@ -202,7 +207,7 @@ const body = async browser => {
     if (process.env.SHOTS) {
       await p.evaluate(() => { setTab(TAB.INTAKE); AV.sig = ''; renderAvatar(); }); await p.waitForTimeout(2500);
       await p.screenshot({ path: process.env.SHOTS + '/avatar-after-setup-1600.png' });
-      await p.evaluate(() => document.querySelector('#avbody .avkept').scrollIntoView({ block: 'end' })); await p.waitForTimeout(500);
+      await p.evaluate(() => document.querySelector('#insight .avi-kept').scrollIntoView({ block: 'end' })); await p.waitForTimeout(500);
       await p.screenshot({ path: process.env.SHOTS + '/avatar-block-1600.png' });
     }
     ok(!p.errs.length && (await p.evaluate(() => window.__held)) === 0, 'every line passed the line check, no page error: ' + J([p.errs, await p.evaluate(() => window.__held)]));

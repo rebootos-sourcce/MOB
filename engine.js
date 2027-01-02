@@ -11631,12 +11631,13 @@ var UNPACK_BASE={
     its lock line, which tests/engine.js refuses. One sentence each, saying
     what the layer is and nothing about how it is drawn. */
  'torus':'The torus is the field round your figure, bent at each of your seven points by how open that point is.',
- 'auric field':'The auric field is the color your figure gives off: each point\'s color, as strong as that point is open.',
+ 'auric field':'The auric field is the glow behind your figure, in the color of the point that is strongest in you.',
+ 'vital energy':'Vital energy runs up the middle of your figure, smooth where you are clear and broken up where you hold charge.',
  'energy body':'The energy body is your figure drawn as points of light, dense where your addresses carry charge.',
  /* and the Avatar's figure itself, 5 December (AVF-12 to AVF-15): the ring
     that opens the three layers, and the two counts the Point section of the
     rail prints beside the charge */
- 'layers':'Layers are what can be drawn over your figure: the torus, the auric field and the energy body.',
+ 'layers':'Layers are what can be drawn over your figure: the torus, the auric field and your vital energy.',
  'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
  'held':'Held counts the addresses at this point carrying a weight of four or more.',
  /* A CHALLENGE'S FIVE LEVELS, ruled 3 December, built 5 December (AVF-S3c).
@@ -21613,15 +21614,19 @@ function spiralAt(r){
    levers, base and delta functions; named that way and not by identifier
    since 13 December, because rise.js is APP_OMIT in BUILD.sh and that guard
    stops the build on any of its names in a shipped module, comments
-   included). built STAYS false. Checked before
+   included). built stayed false. Checked before
    flipping it: sightRows() feeds ui/paywall.js's own tier comparison
    directly, so built:true would list the Kundalini as a tier-two benefit on
    the pricing page today, with no screen anywhere drawing it -- the exact
    thing this comment already warned against, "selling something that is not
    there." The computation existing is not the surface existing; both were
-   always the condition, not either. kund is added to LOCK_OF_LAYER
-   (ui/lock.js) so the one lockApply a real control will need, once a
-   screen is designed and built for it, has a real lock ready to call.
+   always the condition, not either.
+
+   AND SINCE 1 JANUARY 2027 THERE IS A SCREEN: the center of the Avatar page
+   draws it, with a switch of its own beside Energy and Auric (AV_LAYERS,
+   ui/avatarui.js), so the row is built and sold at the tier the owner ruled.
+   What the screen draws is each point's own pass, and rise.js still has no
+   surface. On screen the word is vital energy.
 
    THE TIERS OF THE TWO THAT ARE NOT RUNGS. The owner ruled the point cloud
    on 1 October, in answer to the question this table asked: "Tier three
@@ -21649,8 +21654,8 @@ const SIGHT=[
   what:'Where your complexes join into hyper complexes.'},
  {k:'sup', nm:'super complexes', need:'three', layer:true,
   what:'Where your hyper complexes join into super complexes.'},
- {k:'kund', nm:'the Kundalini', need:'two', layer:false, built:false,
-  what:'How far the Kundalini has risen up your seven assemblage points.'},
+ {k:'kund', nm:'the vital energy', need:'two', layer:false,
+  what:'The vital energy: how far it climbs through your seven points.'},
  {k:'reg', nm:'the registers', need:'three', layer:false,
   what:'The registers, your point cloud: where each pattern sits in the compass.'},
  /* THE AVATAR'S THREE LAYERS, 5 December, Stage 3a of the Avatar feature
@@ -22597,12 +22602,15 @@ const AV_STATUS=['draft','active','archived'];
    so the left of his left and right had no person on it. shedName and
    shedDescription are that person, capped the same as the becoming name and
    sentence so the two sides of the page refuse at the same length. */
-const AV_CAP={name:60, title:80, description:280, tag:60, tags:60, shedName:60, shedDescription:280};
+const AV_CAP={name:60, title:80, description:280, tag:60, tags:60, shedName:60, shedDescription:280, sub:140, subs:12};
+/* WARRIOR, CREATOR, LEADER, 1 January 2027: what a person keeps, takes off and writes for each (avmSheet, ui/avmenu.js).
+   off is the kit's own lines they took off, by name; the other four are their own words */
+const AV_SUB_K=['Warrior','Creator','Leader'], AV_SUB_F=['be','rel','goals','sets'], AV_SUB_OFF=['gift','truth','shadow','belief'];
 function avatarBlank(){
  return {built:false, at:null, reviewedAt:null, pairs:[],
   name:'', title:'', description:'', version:1, status:'draft',
   shedName:'', shedDescription:'',
-  arch:{}, load0:{}, tags:{}, movedAt:null};}
+  arch:{}, load0:{}, tags:{}, subs:{}, movedAt:null};}
 /* the status a record carries, or for one written before there was a status,
    the one its own built flag already said */
 function avatarStatus(av){
@@ -29244,7 +29252,7 @@ function avatarFill(av){
  var b=avatarBlank(), st=avatarStatus(av);
  Object.keys(b).forEach(function(k){if(av[k]===undefined)av[k]=b[k];});
  av.status=st;
- ['arch','load0','tags'].forEach(function(k){
+ ['arch','load0','tags','subs'].forEach(function(k){
   if(!av[k]||typeof av[k]!=='object'||Array.isArray(av[k]))av[k]={};});
  if(AV_STATUS.indexOf(av.status)<0)av.status=avatarStatus(av);
  return avatarEnsureIds(av);}
@@ -29747,7 +29755,17 @@ function validateProfile(o,ctx){
       errs.push('avatar.tags.'+b+'.'+f+' is not a list of words'); bad=true; return;}
      /* a tag is often an address name: a renamed one is read by its new name */
      q[f]=a.map(addrNow).filter(function(w,i,l){return l.indexOf(w)===i;});});
-    if(!bad)p.avatar.tags[b]=q;});}}
+    if(!bad)p.avatar.tags[b]=q;});}
+  if(o.avatar.subs!==undefined&&o.avatar.subs!==null){
+   if(!obj(o.avatar.subs))errs.push('avatar.subs is not an object');
+   else Object.keys(o.avatar.subs).forEach(function(k){var t=o.avatar.subs[k], q={}, bad=false;
+    if(AV_SUB_K.indexOf(k)<0){errs.push('avatar.subs names '+JSON.stringify(k)+', which is not Warrior, Creator or Leader'); return;}
+    if(!obj(t)){errs.push('avatar.subs.'+k+' is not an object'); return;}
+    AV_SUB_F.concat('off').forEach(function(f){var a=t[f]; if(a===undefined){q[f]=[]; return;}
+     if(!Array.isArray(a)||a.length>AV_CAP.subs||a.some(function(w){return f==='off'?AV_SUB_OFF.indexOf(w)<0:typeof w!=='string'||!w.trim()||w.length>AV_CAP.sub;})){
+      errs.push('avatar.subs.'+k+'.'+f+' is not a list of lines'); bad=true; return;}
+     q[f]=a.slice();});
+    if(!bad)p.avatar.subs[k]=q;});}}
  /* NULL IS MISSING, NOT WRONG. The rule is that a missing field is an older
     profile and is filled from the blank, and only a field of the wrong type or
     out of range is refused by name. These two tested `!==undefined`, so a
@@ -66394,3 +66412,54 @@ var ARCH_SAID={
  Everyman:"I stay with the group and work to keep it in one piece, even when it's easier to peel off.",
  Innocent:"I take what someone tells me at face value, exactly as they said it."};
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{ARCH_SAID:ARCH_SAID});
+/* THE WORKED EXAMPLES' OWN LINES for the Avatar page's Insight, written one at a time and approved on the page in
+   docs/avatar_2027, 1 January 2027. They are about Marcus, Ana, Gordon and Tomas and are shown on their records and nobody
+   else's (avInsSay, ui/avinsight.js). h is the line, q what the person said, d the one thing to do, a the button. */
+var AV_SAY={
+ Marcus:{
+  Crown:{be:{h:'Five days out of six, you’ve sat in the review and listened. You used to cut in after four seconds.', d:'In the next review, let everyone else speak first.'},
+    rel:{h:'They go quiet, you feel alone, and it comes out as anger. That makes them quieter.', q:'“The room went cold and I was angry.”', a:'Release the anger'}},
+  '3rd Eye':{be:{h:'You see the flaw in four seconds. You don’t see the person holding it.', d:'In the next review, look at the person before the page.'},
+    rel:{h:'You saw what was wrong with the work. You didn’t see the junior until they cried.', q:'“I felt disgust at the work and then at myself.”', a:'Release the disgust'}},
+  Throat:{be:{h:'You say what’s wrong out loud all the time. You said what was good once, and you felt it.', d:'Say the next good thing the moment you see it.', q:'“I praised a piece out loud for once.”'},
+    rel:{h:'It’s out of your mouth before you’ve felt it. You find out when the room goes cold.', q:'“The room went cold and I was angry, my neck burning with it.”', a:'Release the anger'}},
+  Heart:{be:{h:'You want them to still want you in the room. Let them hear what you liked while you’re in it.', d:'Tell one person what you liked, today.'},
+    rel:{h:'There’s something quieter under the anger. They go silent, your chest goes tight, and you’re alone.', a:'Release the anger'}},
+  Solar:{be:{h:'You find the flaw in four seconds. Look for what’s good first.', d:'On the next draft, write down one thing that works before you speak.'},
+    rel:{h:'A flaw hits your stomach first. It knots, it climbs to your neck, and by the time you speak it’s anger.', a:'Release the anger'}},
+  Sacral:{be:{h:'A draft is somebody halfway through making something. Let them get there.', d:'Let one junior’s draft stand uncorrected for a day.'},
+    rel:{h:'When your junior cried, the disgust went to the work first. Then it came back to you.', a:'Release the disgust'}},
+  Root:{be:{h:'This has cost you two studios. What you want most is one that keeps its people.', d:'Thank one person for staying.'},
+    rel:{h:'The pitch was over and your hands were still in the fight.', q:'“My hands would not stop.”', a:'Release it from your hands'}},
+  whole:{be:{h:'Your chest opened once in December. It was the day you praised somebody’s work.', d:'Tomorrow, say one good thing before you say what’s wrong.', q:'“My chest felt open and strange, like a window left up.”'},
+    rel:{h:'Your anger moved from the client, to the team, to nobody. It isn’t about whoever’s in front of you.', q:'“Lost the pitch. I was angry at the client, then at the team, then at nobody, and my hands would not stop.”', a:'Release the anger'}},
+  Warrior:{be:{h:'You protect the work. The person who made it needs protecting too.', d:'In the next review, ask how they made it before you say what’s wrong.', q:'“My junior cried after the review.”'},
+    rel:{h:'You go at the work first. Then you turn around and go at yourself.', q:'“I felt disgust at the work and then at myself.”', a:'Release the disgust'}},
+  Creator:{be:{h:'Your eye gets there in four seconds. Everyone else needs time to arrive.', d:'Hold your next note until tomorrow.'},
+    rel:{h:'You hold them to a standard you don’t let yourself meet either.', q:'“I felt disgust at the work and then at myself.”', a:'Release the disgust'}},
+  Leader:{be:{h:'You want a studio that keeps its people. The review is where you keep them or lose them.', d:'Hand one job to somebody else, and leave it the way they do it.'},
+    rel:{h:'You lost the pitch and went looking for who to blame. You ran out of people before you ran out of anger.', a:'Release the anger'}},
+  purpose:{h:'Your two boundaries are the same one. At dinner and at work, you’re practicing letting it stand.', d:'Pick one for today: the dinner or the draft.', a:'I kept it'},
+  quest:{h:'You kept your practice five days out of six. You can keep your word when it’s small enough.', d:'Do one thing each day that you said you would, for 21 days.', a:'Take the quest'},
+  refine:{h:'Beauty is your highest. Forgiveness is your lowest. You know what perfect looks like, and you can’t forgive what isn’t.', d:'Find one flaw today and let it go by.'}},
+ Ana:{
+  Solar:{be:{h:'For ten minutes in the park, nothing was tight. Your body can still do that.', d:'Go to the park tomorrow. Ten minutes is enough.', q:'“For about ten minutes my chest was not tight.”'},
+    rel:{h:'You left teaching, but your body hasn’t heard. The school calls and your stomach still knots.', a:'Release the anger'}},
+  whole:{be:{h:'The clerk was kind, and you cried. Somebody saw how tired you are.', d:'Tell one friend you’re not fine.', q:'“I cried at the bank because the clerk was kind.”'},
+    rel:{h:'The interview went well and you still felt sick. That fear was there before you walked in.', q:'“Interview went well and I felt sick and afraid afterwards anyway.”', a:'Release the fear'}}},
+ Gordon:{
+  Crown:{be:{h:'You want to be someone people stay with. The four who left know why they didn’t.', d:'Ask one of them what actually happened.'},
+    rel:{h:'The room went quiet when you walked in. You felt something under your own disgust, and looked away.'}},
+  whole:{be:{h:'Four people left, and you explained each one. Your daughter said the part you left out.', d:'Ask her what she meant, and let her finish.', q:'“My daughter said I frighten people.”'},
+    rel:{h:'You shouted first. Then your hands shook, and that part wasn’t anger.', q:'“I shouted, and then my hands shook on the steering wheel.”'}}},
+ Tomas:{
+  Root:{be:{h:'You used to drive nine hundred miles and feel nothing. Now you feel one street. That’s feeling coming back.', d:'Tomorrow morning, walk to the corner and breathe there. You don’t have to cross it.'},
+    rel:{h:'It isn’t the street that stops you. It’s the crash, and your legs still remember it.', q:'“My legs went to water at the corner and the fear came up hot.”', a:'Release the fear'}},
+  Crown:{be:{h:'You asked for stillness. Being stuck isn’t it. Stillness is something you choose.', d:'Tomorrow, sit outside your front door for ten minutes, because you want to.'},
+    rel:{h:'You feel nothing, and then all of it at once. Going numb is how you hold it back.', q:'“Felt nothing at all, then a hot wave of grief.”', a:'Release the grief'}},
+  whole:{be:{h:'You couldn’t go out, so your daughter came to you, and she brought dinner.', d:'When she calls, answer on the first ring.'},
+    rel:{h:'Fear stops you at the corner. Then shame finds you at the dinner table.', q:'“The shame sat in my stomach like a stone.”', a:'Release the shame'}}}};
+/* what the two of them wrote for their Leader: a goal, and a thing that sets it off */
+var AV_SAY_SUBS={
+ Marcus:{Leader:{off:[], be:[], rel:[], goals:['See what is good in the work first.'], sets:['Seeing a flaw in somebody else’s design.']}},
+ Ana:{Leader:{off:[], be:[], rel:[], goals:['Stay steady in the middle of it.'], sets:['The school calling about my job.']}}};

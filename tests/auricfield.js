@@ -182,17 +182,18 @@ let chromium=null;try{chromium=require('playwright').chromium;}catch(e){}
    try{
     let sc,el;
     if(surface==='avatar'){
-     /* CHANGED 21 December (AU1, his rulings 326 and 327): the Avatar's aura is
-        AVSF's bands on the stage, cut from stageRead(r), which asks auricField;
-        the old one-ring .avf-aura is hidden while they draw and no scene is made
-        for the aura any more. The paint is read off AVSF.last: the bands' own
-        thicknesses (the colour slot, in tenths of a figure unit) and the aura's
-        level (the strength slot). It has no Vitality breath, so vit is 0. */
-     setTab(TAB.INTAKE);avFigSave({torus:false,aura:true,ebody:false,masks:false});AV.sig='';renderAvatar();
-     await fr();AVSF.off();AVSF.paint();await fr();await fr();
-     const L=AVSF.last;
-     return {scene:!!(L&&L.edges.length),aura:null,css:L?L.edges.map(e=>Math.round(e.t/L.unit*10)):null,op:L?(+L.level||0):null,calls:n,vit:0,
-      shown:!!AVSF.canvas&&!!(L&&L.edges.length),swapped:over?window[over.name]!==real:false};}
+     /* CHANGED 21 December (AU1, his rulings 326 and 327): the Avatar's aura is drawn from stageRead(r), which asks auricField.
+        CHANGED 1 January 2027: the scene is one canvas (AVC, ui/avcenter.js) and the aura is the coat of light round him, so
+        the paint is read off the canvas itself. The still picture is drawn with the aura on and again with it off, and the
+        colour slot is what the aura puts there: the mean change of a pixel it touches, in tenths of a level, and how many in a
+        thousand it touches. The strength slot is the level the picture was drawn at. It has no Vitality breath in a still
+        picture, so vit is 0. */
+     setTab(TAB.INTAKE);avFigSave({torus:false,aura:true,kund:false});AV.sig='';renderAvatar();await fr();
+     const shot=on=>{AVX.stop();avFigSave({torus:false,aura:on,kund:false});AVSF.paint();AVC.still();const c=AVSF.canvas;return c&&c.width?c.getContext('2d').getImageData(0,0,c.width,c.height).data:null;};
+     const off=shot(false),on=shot(true),lv=AVC.near?AVC.near[AVC.L1.level]:0;let hit=0,sum=0;
+     if(on&&off)for(let i=0;i<on.length;i+=4){const q=Math.max(Math.abs(on[i]-off[i]),Math.abs(on[i+1]-off[i+1]),Math.abs(on[i+2]-off[i+2]));if(q>2){hit++;sum+=q;}}
+     return {scene:!!(on&&hit),aura:null,css:on?[Math.round(hit?sum/hit*10:0),Math.round(hit/(on.length/4)*1000)]:null,op:+lv||0,calls:n,vit:0,
+      shown:!!hit,swapped:over?window[over.name]!==real:false};}
     else{
      setTab(TAB.MASKS);render();await fr();sc=CHV.sc;if(sc)settle(sc,chAura);
      el=document.querySelector('#masksview .chp-aura');}
@@ -233,13 +234,11 @@ let chromium=null;try{chromium=require('playwright').chromium;}catch(e){}
       strength left are compared. First cut compared the raw opacity and
       read Gordon's lower Vitality as a competing aura. */
    const str=a=>a.op/(1-(.12+.2*a.vit)/2);
-   /* the bands' split between the seven seats is each seat's own share of
-      openness (bandStack, from the person's own seats), so it is the person's
-      and not auricField's; what auricField decides is the aura's level, which is
-      the whole thickness. On the Avatar the colour slot is therefore compared as
-      its total, the bands added up. */
-   const cc=a=>surf==='avatar'?[a.css.reduce((x,y)=>x+y,0)]:a.css;
-   ok(!!(r0.css&&gx.css)&&cc(r0).every((v,k)=>Math.abs(v-cc(gx)[k])<6)&&Math.abs(str(r0)-str(gx))<.02,
+   /* CHANGED 1 January 2027: on the Avatar a seat under stress dims the coat beside it (SHF, ui/avcenter.js), which is the
+      person's own and not auricField's. So there the level and the reach must be Rosa's, and the brightness must have gone at
+      least three quarters of the way to hers. On the Character page all of it must. */
+   const same=(a,b)=>surf==='avatar'?Math.abs(a.css[1]-b.css[1])<6&&Math.abs(a.css[0]-b.css[0])<=Math.abs(a.css[0]-g0.css[0])*.25:a.css.every((v,k)=>Math.abs(v-b.css[k])<6);
+   ok(!!(r0.css&&gx.css)&&same(r0,gx)&&Math.abs(str(r0)-str(gx))<.02,
     T+'8: '+tag+'and nothing else decides it: Gordon painted with Rosa\'s field paints as Rosa does, Vitality\'s breath divided out, '
     +dsc(r0)+' strength '+str(r0).toFixed(3)+' against '+dsc(gx)+' strength '+str(gx).toFixed(3));
    /* put back: the same person reads the same paint again, so 5 and 6 are

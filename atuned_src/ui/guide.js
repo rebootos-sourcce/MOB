@@ -166,26 +166,22 @@ var GUIDE={
   {q:'#insight', ic:'insight', nm:'Insight',
    say:'Reads whatever you pick: an address on the wheel, a pattern, or a row below.'}]},
  avatar:{nm:'Avatar', rows:[
-  {q:'#avrail .avr-tiles', ic:'faces', nm:'Avatar, Boundary, Refine CQ',
-   say:'Avatar is today\u2019s reading, Boundary is what is yours to protect, and Refine CQ asks questions that refine your coherence.'},
+  {q:'#avrail .avr-tiles', ic:'faces', nm:'Avatar, Boundary, Quest, Refine CQ',
+   say:'Each one changes what is under the line. Your figure and the three layers stay.'},
   {q:'#avrail .avr-lays', ic:'stack', nm:'Layers',
-   say:'Energy, Auric and Energy body each switch a layer of the figure on or off.'},
-  {q:'#avrail [aria-label="Sub-Avatars"]', ic:'person', nm:'Sub-Avatars',
-   say:'Press Warrior, Creator or Leader to light the points tied to it.'},
-  {q:'#avrail .avr-brs', ic:'up', nm:'Becoming and Releasing',
-   say:'Challenges taken on and releases not yet clear; press one to fade the points that have none.'},
+   say:'Energy, Auric and Vital each switch a layer of your figure on or off.'},
+  {q:'#avrail .avr-three', ic:'person', nm:'Warrior, Creator, Leader',
+   say:'Each has its own traits and goals. All points takes you back.'},
+  {q:'#avrail .avr-sw', ic:'up', nm:'Becoming and Releasing',
+   say:'One is always on. It turns the points, the figure and Insight.'},
   {q:'#avrail .avr-seats', ic:'ring7', nm:'Whole and the seven points',
-   say:'Press one: it opens what is held there, and a second press shuts it.'},
+   say:'Each opens where it stands, and its tags go on and off there.'},
   {q:'#avfig', ic:'circle', nm:'Your figure',
    say:'Press a point on the body to read it.'},
-  {q:'#avbody .qst-door', ic:'gate', nm:'Quest',
-   say:'Opens your quest.'},
   {q:'#sumhello', ic:'ai', nm:'Talk to SeaQ',
    say:'Press it to talk with SeaQ.'},
   {q:'#insrd', ic:'insight', nm:'Insight',
-   say:'Reads what you picked: Whole or one point.'},
-  {q:'#inspgw', ic:'book', nm:'Pages',
-   say:'The dots turn to the other pages of the reading.'}]},
+   say:'What you picked, with its number, and one thing to do about it.'}]},
  /* RITUAL, Flow's one page, round 9 (ui/rit9.js, ruling 278). The rows
     named the retired builder's parts (#flownew .rv-tiles, #ritsave, the
     Goal row, History, Success over time), and when that page went every
@@ -393,7 +389,7 @@ function guideKey(){
   /* every question, under Refine CQ, has the old Intake page's own cards */
   if(typeof avQallOn==='function'&&avQallOn())return 'iqp';
   var sub=(typeof AV!=='undefined'&&AV&&AV.sub)||'becoming';
-  return sub==='becoming'?'avatar':('avatar.'+sub);}
+  return sub==='arch'||sub==='harm'?'avatar.'+sub:'avatar';}
  var d=null; for(var i=0;i<TABDEF.length;i++)if(TABDEF[i].k===t)d=TABDEF[i];
  if(!d&&typeof TABEXTRA!=='undefined')d=TABEXTRA[t]||null;
  if(!d)return '';

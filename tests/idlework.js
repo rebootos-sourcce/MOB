@@ -33,10 +33,11 @@ const ok=(c,m)=>{if(c)pass++;else{fail++;console.log('  FAIL '+m);}};
 
  /* the Avatar: one build of the glow, on a figure with its camera */
  await p.evaluate(()=>{const o={}; AV_LAYERS.forEach(l=>o[l.k]=l.k==='aura'||l.k==='torus'); avFigSave(o);
-  window.__geo=new Set(); (function f(){if(AVX.geo)__geo.add(AVX.geo); requestAnimationFrame(f)})();});
+  window.__geo=new Set(); /* CHANGED 1 January 2027: the center's own sizing (AVC.size, ui/avcenter.js) is what builds the still ground */
+  (function f(){if(AVC.ready)__geo.add(AVC.cover.COV); requestAnimationFrame(f)})();});
  await tab('iq'); await p.waitForTimeout(2500);
  ok((await p.evaluate(()=>__geo.size))===1,'the Avatar builds its glow once on opening, got '+await p.evaluate(()=>__geo.size));
- ok(await p.evaluate(()=>!!AVX.geo&&AVX.running),'and the glow is running');
+ ok(await p.evaluate(()=>AVC.ready&&AVX.running),'and the glow is running');
  const walk=async()=>{await p.evaluate(()=>{window.__bl=0; const s=AVF.sc; if(!s.__w){s.__w=1; const o=s.bloom; s.bloom=function(){__bl++; return o.apply(this,arguments)};}}); await frames(8); return p.evaluate(()=>__bl);};
  ok((await walk())===0,'with the cloud off the empty figure layer is not blurred');
  await p.evaluate(()=>{const o=Object.assign({},avFigOv()); o.ebody=true; avFigSave(o); avFigScene({r:computeSeen()});});

@@ -3686,7 +3686,7 @@ function avatarBlank() {
 return { built: false, at: null, reviewedAt: null, pairs: [],
 name: '', title: '', description: '', version: 1, status: 'draft',
 shedName: '', shedDescription: '',
-arch: {}, load0: {}, tags: {}, movedAt: null };
+arch: {}, load0: {}, tags: {}, subs: {}, movedAt: null };
 }
 function avatarStatus(av) {
 if (av && AV_STATUS.indexOf(av.status) >= 0)
@@ -3879,7 +3879,7 @@ var b = avatarBlank(), st = avatarStatus(av);
 Object.keys(b).forEach(function (k) { if (av[k] === undefined)
 av[k] = b[k]; });
 av.status = st;
-['arch', 'load0', 'tags'].forEach(function (k) {
+['arch', 'load0', 'tags', 'subs'].forEach(function (k) {
 if (!av[k] || typeof av[k] !== 'object' || Array.isArray(av[k]))
 av[k] = {};
 });

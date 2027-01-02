@@ -115,7 +115,7 @@ function rvPlace(){
    narrower and rewrapped every line in it as the card arrived. So the cards
    stand on a plate of the panel's own surface over its foot, and Insight is
    given that much more to scroll, so its last line can still be read. */
-var RV_ROOM=['padding-bottom','scroll-padding-bottom','height','min-height','overflow-y','box-sizing'];
+var RV_ROOM=['padding-bottom','scroll-padding-bottom','height','min-height','overflow-y','box-sizing','--rvc'];
 function rvFrame(on){
  document.body.classList.toggle('rvc-on',on);
  var rp=document.getElementById('rpanel'), rc=document.getElementById('rcol'), w=document.querySelector('.rvw');
@@ -138,7 +138,9 @@ function rvMount(P){
  var el=RV.el, f=rvFrame(P.k==='rail'), rp=document.getElementById('rpanel');
  el.className='rvp rvc-'+P.k+(f?'':' framed')+(el.classList.contains('rvc-hold')?' rvc-hold':''); el.style.cssText='';
  if(f){if(el.parentNode!==f)f.appendChild(el);
-  ['padding-bottom','scroll-padding-bottom'].forEach(function(k){rp.style.setProperty(k,el.offsetHeight+'px','important');});}
+  ['padding-bottom','scroll-padding-bottom'].forEach(function(k){rp.style.setProperty(k,el.offsetHeight+'px','important');});
+  /* the Avatar's Insight is a column of a set height, so it is told how much of the foot the cards stand on */
+  rp.style.setProperty('--rvc',el.offsetHeight+'px');}
  else{if(P.el.nextElementSibling!==el)P.el.after(el); el.style.order=getComputedStyle(P.el).order;}
 }
 /* NOTHING NEW IS NOTHING AT ALL, his correction the same day: "I mean like

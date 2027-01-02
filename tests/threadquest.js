@@ -165,7 +165,10 @@ async function page() {
     const L = [...c.querySelectorAll('.qtq>li')], two = L[1].children, a = two[0].getBoundingClientRect(), b = two[1].getBoundingClientRect();
     const small = [...c.querySelectorAll('button,[role=button]')].filter(e => e.offsetHeight && (e.getBoundingClientRect().width < 44 || e.getBoundingClientRect().height < 44)).map(e => e.outerHTML.slice(0, 80));
     const over = [...c.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > r.right + 1).length;
-    return { w: r.width, side: Math.abs(a.top - b.top) < 2, even: Math.abs(a.width - b.width) < 2, small, over, page: document.documentElement.scrollWidth <= innerWidth + 1, words: c.innerText.replace(/\s+/g, ' ') }; });
+    /* CHANGED 1 January 2027: the card stands in the Avatar's left column (avmQuest, ui/avmenu.js), its title on the row that
+       opens it, and the two halves one over the other where the column is too narrow for both */
+    const nm = c.closest('.avr-g') && c.closest('.avr-g').querySelector('.avr-n');
+    return { w: r.width, side: Math.abs(a.top - b.top) < 2, over1: b.top >= a.bottom - 1, even: Math.abs(a.width - b.width) < 2, small, over, page: document.documentElement.scrollWidth <= innerWidth + 1, words: ((nm && nm.offsetWidth ? nm.innerText + ' ' : '') + c.innerText).replace(/\s+/g, ' ') }; });
 
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     g('page ' + w + ' · the visual event, after a yes that saved');
@@ -193,7 +196,7 @@ async function page() {
     ok(/I.m a star on stage/.test(m.words) && /let go of/i.test(m.words) && /in its place/i.test(m.words) && /In real life|Tell one|more not in this quest/.test(m.words), 'title, both columns, the rituals: ' + m.words.slice(0, 160));
     ok(/1 more not in this quest/.test(m.words), 'and how many are left out');
     ok(m.over === 0 && m.page && !m.small.length, 'nothing spills and every press is 44: ' + J([m.over, m.page, m.small]));
-    ok(w > 900 ? m.side && m.even : true, 'two even columns: ' + J([m.side, m.even, Math.round(m.w)]));
+    ok(w > 900 ? m.even && (m.side || m.over1) : true, 'two even halves, beside or under each other, never across each other: ' + J([m.side, m.over1, m.even, Math.round(m.w)]));
     await shotCard(p, 'card-' + w + '.png');
     const before = await p.evaluate(() => JSON.stringify([progressEvents(CURP, Date.now()), chalPoints(CURP)]));
     await p.click('.qtq [data-qact=did]'); await p.click('.qtq~.qst-l [data-qact=did]'); await p.waitForTimeout(200);

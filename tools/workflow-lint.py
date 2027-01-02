@@ -355,6 +355,7 @@ BROWSER = {
     'quest': ('node tests/quest.js', 20),
     'questwire': ('node tests/questwire.js', 20),
     'questpage': ('node tests/questpage.js', 20),
+    'avbecoming': ('node tests/avbecoming.js', 20),
 # Refine CQ is a talk, 26 December (tests/refine.js)
     'refine': ('node tests/refine.js', 20),
     'keepoffer': ('node tests/keepoffer.js', 20),

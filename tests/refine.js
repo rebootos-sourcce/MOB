@@ -43,7 +43,8 @@ async function boot(p) {
   await p.waitForTimeout(300);
 }
 const wait = (p, t) => p.waitForTimeout(t || 450);
-const tile = async p => { await p.evaluate(() => document.querySelector('#avrail [data-avtile="questions"]').click()); await wait(p); };
+/* CHANGED 1 January 2027: the tile opens the menu, and Questions in it starts them */
+const tile = async p => { await p.evaluate(() => { document.querySelector('#avrail [data-avtile="questions"]').click(); const t = document.querySelector('#avrail [data-avtalk]'); if (t && t.getAttribute('aria-pressed') !== 'true') t.click(); }); await wait(p); };
 const see = p => p.evaluate(() => {
   const h = document.getElementById('avcq'), t = s => { const e = h && h.querySelector(s); return e && !e.closest('[hidden]') ? e.textContent.trim() : ''; };
   const o = iqBodyOrder(), Q = iqList(), A = (CURP.intake || {}).answers || {};
