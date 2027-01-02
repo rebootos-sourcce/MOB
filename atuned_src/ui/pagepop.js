@@ -149,8 +149,8 @@ var PP_PAGES={
     return ppPoint(ppEl('#kbxl .kbx-sh',n)); }]; })},
  sum:{nm:'Summary',why:'\u201cSo, tell me about yourself.\u201d And your mind goes blank. Here is the honest answer on one page, built from what you have told the app.',
   q:'What do you want to see?',picks:[
-  ['The bar','What gets through, what is held, what is not built yet.','bar',function(){return ppSum('#sumbody .fmla, #sumbody .sum-hero');}],
-  ['Birth details','Signs and numbers from older traditions.','star',function(){return ppSum('#sumstackl .ss-bar');}],
+  ['Your cards','Six cards, read from your birth date.','star',function(){return ppSum('#tdy .tdy-f');}],
+  ['Full reading','Your names, chart, numbers and reading.','bar',function(){return ppSum('#tdymore-b');}],
   ['Ask about it','Press SeaQ to talk any of it through.','talk',function(){return ppSum('#sumtalkb');}]]},
  iqp:{nm:'Refine CQ',why:'There is the you in the job interview and the you in traffic. Answer as the second one. Your stories show what is loaded; these answers show how you keep your word.',
   q:'Where do you want to start?',picks:[['Head','3rd Eye',5],['Throat','Throat',4],['Chest','Heart',3],['Gut','Solar',2]].map(function(x){

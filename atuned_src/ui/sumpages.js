@@ -82,7 +82,9 @@ function smItem(o,sp,N){
  return '<article class="sm-it'+(o.k===SS_SEL?' on':'')+'" data-ss="'+esc(o.k)+'">'
   +'<h3><span class="sm-ic" aria-hidden="true">'+o.mark+'</span><span'+(say?' class="tipu" tabindex="0" data-tip-k="'+esc(o.k)+'" data-tip="'+esc(say)+'"':'')+'>'+esc(o.k)+'</span></h3>'
   +'<div class="sm-v">'+v+'</div><p class="sm-p" data-say="'+(o.miss?'empty':'reading')+'">'+esc(sumSay(o,sp,N))+'</p></article>';}
-/* THE WHOLE MIDDLE: the nameplate with SeaQ, the talk under it, the page */
+/* THE WHOLE MIDDLE of the full reading: the nameplate and the page. SeaQ and
+   the talk stand on The Daily in front of it (ui/thedaily.js), where there is
+   one of each. */
 function sumPageHtml(r,rows){
  var pg=sumPage(), B=sumBirth(), sp=B.sp, N=B.N;
  var mine=rows.filter(function(x){return x.pg===pg;});
@@ -111,7 +113,6 @@ function sumPageHtml(r,rows){
    +(items.length?'<div class="sm-grid sm-four">'+items.map(function(o){return smItem(o,sp,N);}).join('')+'</div>':'')
    +(r.unread?'':'<section class="sg-card sg-story" data-grp="story"><div class="s-readbox sg-flat">'+sumStory(r)+'</div></section>');}
  return sumWho(r,B,!r.unread)
-  +'<section id="sumtalk" class="sum-talkp" aria-live="polite">'+(typeof sumTalkPanel==='function'?sumTalkPanel():'')+'</section>'
   +'<div class="sm-page" data-pg="'+pg+'"><h2 class="sm-title">'+SM_TITLE[pg]+'</h2>'
   +(claim&&(pg<4)?'<p class="sm-claim" data-say="disclosure">'+claim+'</p>':'')+body+'</div>';}
 /* A PRESS ON A ROW OPENS ITS PAGE, marks it and brings it into view */

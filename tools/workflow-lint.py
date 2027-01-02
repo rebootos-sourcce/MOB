@@ -260,6 +260,7 @@ BROWSER = {
     'questring': ('node tests/questring.js', 20),
     'seaqhere': ('node tests/seaqhere.js', 20),
     'sumrows': ('node tests/sumrows.js', 20),
+    'thedaily': ('node tests/thedaily.js', 20),
     'artlost': ('node tests/artlost.js', 20),
     'nointake': ('node tests/nointake.js', 20),
     'talktime': ('node tests/talktime.js', 20),
@@ -584,6 +585,8 @@ BROWSER = {
     'quick-release-compose': ('node tests/quick-release-compose.js', 30),
     'quick-release-usage':   ('node tests/quick-release-usage.js', 20),
     'quick-release-browser': ('node tests/quick-release-browser.js', 20),
+# Quick Release says what was typed, 2 January (tests/quicksubject.js).
+    'quicksubject':  ('node tests/quicksubject.js', 20),
 # The vocabulary gate, 6 December, an orphan until its own defects were fixed.
 # Report only until three green runs.
     'vocab':         ('node tests/vocab.js', 20),
@@ -627,6 +630,8 @@ BROWSER = {
     'compassboard':  ('node tests/compassboard.js', 20),
     # the game loop: accept, day or queue, Done today, 1 January (tests/gameloop.js).
     'gameloop':      ('node tests/gameloop.js', 20),
+    # the Side quest opens on the Compass, 2 January (tests/sidequest.js).
+    'sidequest':     ('node tests/sidequest.js', 10),
 # The ring on the Story page however slowly the app arrives, 24 December
 # (tests/ringspeed.js). Real Chromium, in gates-browser in the same change.
     'ringspeed':     ('node tests/ringspeed.js', 20),

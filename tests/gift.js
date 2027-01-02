@@ -127,7 +127,7 @@ pressFilm(browser);
    const g=document.getElementById('sumgift'), r=g?g.getBoundingClientRect():null;
    const tipu=g?g.querySelector('.tipu'):null;
    /* the words a person can see without scrolling */
-   const seen=[...document.querySelectorAll('#sumbody *')].filter(e=>{
+   const seen=[...document.querySelectorAll('#sum *')].filter(e=>{
     if(e.children.length)return false; const b=e.getBoundingClientRect();
     return b.width>0&&b.height>0&&b.bottom>0&&b.top<innerHeight;}).map(e=>e.textContent).join(' ');
    return {locks:SHOWN(), reading:document.getElementById('sumbody').textContent, text:g?g.textContent.replace(/\s+/g,' ').trim():null,

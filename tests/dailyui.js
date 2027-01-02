@@ -98,7 +98,10 @@ const page=p=>p.evaluate(()=>{
  return {sumday:!!document.getElementById('sumday'), today:!!document.querySelector('#sumbody .sg-today,#sumbody .sg-date'),
   rcol:vis(document.getElementById('rcol')), insight:vis(document.querySelector('.lsec[data-rail="right"][data-sec="you"]')),
   hello:vis(document.getElementById('sumhello')), talk:vis(document.getElementById('sumtalkb')),
-  stack:vis(document.getElementById('sumstack')), plate:!!document.querySelector('#sumbody .s-plate')};});
+  stack:!!document.getElementById('sumstack')&&(function(){if(typeof tdyMoreOpen!=='function'||S.tab!==TAB.SUMMARY)return false;
+   /* 2 January: the stack is behind The Daily's Full reading button, so it is
+      opened, looked at and shut again */
+   tdyMoreOpen(); var on=vis(document.getElementById('sumstack')); tdyShut(); return on;})(), plate:!!document.querySelector('#sumbody .s-plate')};});
 
 /* ---- 1. a record, opened ---- */
 console.log('\n=== a record, the Summary opened ===');

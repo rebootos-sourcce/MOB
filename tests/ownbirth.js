@@ -120,7 +120,10 @@ function READ() {
      const bn = await p.evaluate(() => CURP.who.born);
      ok(bn.date === '1988-04-12' && bn.time === '07:45', tag + ': the Intake saved the birth to the record: ' + JSON.stringify(bn));
     }
-    await p.evaluate(() => setTab(TAB.SUMMARY)); await p.waitForTimeout(500);
+    /* 2 January: the Summary's four pages and their rail stand in the pop-up
+       behind The Daily's Full reading button (ui/thedaily.js), so it is opened
+       before they are read. tests/thedaily.js holds the first view. */
+    await p.evaluate(() => { setTab(TAB.SUMMARY); tdyMoreOpen(); }); await p.waitForTimeout(500);
     const s = await p.evaluate(READ);
     ok(s && !s.unread, tag + ': the Summary is a reading and not the unread page');
     if (typed) {

@@ -303,6 +303,9 @@ function setTab(i){
     Summary and #ana stopped being a child of #sum, so leaving one no longer
     has anything to say about the other. Each empties only its own host. */
  if(S.tab===TAB.SUMMARY&&i!==TAB.SUMMARY){
+  /* the full reading's pop-up first, so its two nodes are home before they
+     are emptied (ui/thedaily.js) */
+  if(typeof tdyShut==='function')tdyShut();
   var sb=$('sumbody'); if(sb)sb.innerHTML='';
   /* and its side column, today's sentences, for the same reason */
   if(typeof sumDayClear==='function')sumDayClear();

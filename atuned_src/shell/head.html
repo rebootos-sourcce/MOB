@@ -7974,17 +7974,21 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
    down to sit on the name's middle: a centred item in a baseline row pulls
    the text group to the top of the pill (measured, the name rode 5px high) */
 .nv5{flex:0 0 15px;width:15px;height:15px;align-self:baseline;transform:translateY(3px);display:inline-flex;color:var(--ink)}
-.nv5 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;
- stroke-linecap:round;stroke-linejoin:round}
-/* FIVE STEPS, OPEN TO BLOCKED, 31 December: the two muted ends the sheet
-   already holds, --good and --bad, and three mixes between them round the hue
-   circle, so the middle runs through olive and ochre. Never the alarm red. The
-   shape says the state on its own. */
-.nv5[data-nv="open"]{color:var(--good)}
-.nv5[data-nv="impaired"]{color:color-mix(in oklch,var(--good) 75%,var(--bad))}
-.nv5[data-nv="moderate"]{color:color-mix(in oklch,var(--good) 50%,var(--bad))}
-.nv5[data-nv="heavy"]{color:color-mix(in oklch,var(--good) 25%,var(--bad))}
-.nv5[data-nv="blocked"]{color:var(--bad)}
+.nv5 svg{width:15px;height:15px;fill:currentColor;stroke:none}
+/* FIVE STEPS, OPEN TO BLOCKED, each in its own strong colour (2 January: the mixes between two muted ends
+   ran to mustard and could not be seen). Green, olive green, amber, orange, red; brighter on a dark ground.
+   The shape says the state on its own. */
+:root{--nv-open:#087F5B;--nv-impaired:#4F7F00;--nv-moderate:#B86E00;--nv-heavy:#D9480F;--nv-blocked:#C3191F}
+body.snowdark,.bm-seatp{--nv-open:#2FD595;--nv-impaired:#A8D63F;--nv-moderate:#FFB11F;--nv-heavy:#FF7A33;--nv-blocked:#FF525C}
+.nv5[data-nv="open"]{color:var(--nv-open)}
+.nv5[data-nv="impaired"]{color:var(--nv-impaired)}
+.nv5[data-nv="moderate"]{color:var(--nv-moderate)}
+.nv5[data-nv="heavy"]{color:var(--nv-heavy)}
+.nv5[data-nv="blocked"]{color:var(--nv-blocked)}
+/* the Field's left column, where he could not see it: 26px, inside the row's own height, and the word one
+   weight heavier */
+html body #frows .fr-v .nv5,html body #frows .fr-v .nv5 svg{width:26px;height:26px;flex:0 0 26px}
+html body #frows .fr-v .stw-w{font-weight:700}
 .ip b{font-weight:var(--w-text);opacity:.66;font-family:var(--num);font-size:.84em;color:var(--c)}
 .ip:hover{border-color:color-mix(in srgb,var(--c) 70%,transparent);
  background:color-mix(in srgb,var(--c) 26%,transparent)}
@@ -13931,8 +13935,9 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!i
 .avr-rel .avr-half.avr-on::after{left:-14px;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--af) 14px)}
 .avr-card{background:var(--af);border-radius:20px;padding:16px;display:flex;flex-direction:column}
 .avr-be+.avr-card{border-top-left-radius:0}.avr-rel+.avr-card{border-top-right-radius:0}
-.avr-three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
+.avr-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
 /* Questions across the top, the two tests side by side under it: three in a row broke each test's name over two lines */
+.avr-three:has(>[data-avtalk]){grid-template-columns:repeat(2,minmax(0,1fr))}
 #avrail .avr-three>.avr-go[data-avtalk]{grid-column:1/-1;flex-direction:row;height:52px;gap:12px}
 #avrail .avr-sub,#avrail .avr-go{height:84px;border-radius:14px;color:#15110F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;line-height:18px}
 #avrail .avr-go{background:var(--ab);gap:12px}#avrail .avr-go svg{width:26px;height:26px;stroke-width:1.7}#avrail .avr-go.avr-on{background:#1B1714;color:#FFFFFF}

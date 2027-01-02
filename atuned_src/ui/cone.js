@@ -2115,7 +2115,7 @@ function csAdvOff(keep){
    adventure, and on a phone the page goes to it */
 function csAdventure(level,conf){
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- CONE.adv=level; CONE.advConf=conf||0; CONE.circle=null; CONE.csKey=''; clRender();
+ CONE.adv=level; CONE.qk=''; CONE.advConf=conf||0; CONE.circle=null; CONE.csKey=''; clRender();
  if(typeof rvSoon==='function')rvSoon();
  if(typeof insRefresh==='function')insRefresh();
  var h=document.getElementById('insight');
@@ -2272,13 +2272,13 @@ function csFit(){
  if(CONE.csShowRow)requestAnimationFrame(csShow);}
 /* a number pressed: that level of the law it stands on */
 function csLevel(n){
- csAdvOff(); CONE.csLv=n; CONE.circle=null; if(!CHALP.sheet)CHALP.id=null;
+ csAdvOff(); CONE.qk=''; CONE.csLv=n; CONE.circle=null; if(!CHALP.sheet)CHALP.id=null;
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  clRender(); if(typeof insRefresh==='function')insRefresh();
  var f=document.querySelector('#clrail .cs-r.open [data-lv="'+n+'"]'); if(f)f.focus({preventScroll:true});}
 function csSelect(i){
  if(i<0||i>=CL_ORDER.length)return;
- csAdvOff(); CONE.cs=i; CONE.csLv=null; CONE.circle=null; if(!CHALP.sheet)CHALP.id=null; CONE.csShowRow=true; CONE.csPressed=true; if(typeof rvSoon==='function')rvSoon();
+ csAdvOff(); CONE.qk=''; CONE.cs=i; CONE.csLv=null; CONE.circle=null; if(!CHALP.sheet)CHALP.id=null; CONE.csShowRow=true; CONE.csPressed=true; if(typeof rvSoon==='function')rvSoon();
  /* the tip the press left up is over the next row: a station chosen puts it away */
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var st=csStations()[i], bd=document.getElementById('rdrill');
@@ -2295,7 +2295,7 @@ function csSelect(i){
 function csCircle(n){
  var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- csAdvOff(); CONE.circle=n; CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
+ csAdvOff(); CONE.qk=''; CONE.circle=n; CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
  if(typeof insRefresh==='function')insRefresh();}
 /* the teacher's practices, for the general view */
 function csRituals(s){
@@ -2437,6 +2437,7 @@ function csPaint(r){
  var bd=document.getElementById('rdrill');
  if(bd&&bd.innerHTML&&bd.style.display!=='none')return false;
  csWho();
+ if(CONE.qk&&CONE.qk===csQuestKey()&&!CONE.adv){CONE.csKey=''; host.innerHTML=csQuestHtml(); csQuestWire(host); return true;}
  if(CONE.adv){host.innerHTML=medAdvHtml(CONE.adv); medAdvPaint(); return true;}
  var T=csStations(); if(!T.length)return false;
  if(CONE.cs>=T.length)CONE.cs=0;
@@ -2509,7 +2510,7 @@ function csWire(){
 function clPress(k){
  /* the stretch from 40 to 60 opens the person's swing; the pocket opens the quests */
  if(k==='limbo'){var w=csSwingLaw(SWINGS[csSwingOf()]); csSelect(w.i); csLevel(chalNext('ch:st:'+w.k)); return;}
- if(k==='side'){if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
+ if(k==='side'){csQuestOpen(); return;}
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */
  var ax=-1; MIRROR.forEach(function(m,i){if(m.k===k)ax=i;});

@@ -136,7 +136,7 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
     ok(tell.tab, 'answers from the quiz land on Summary first');
     ok(/^Tell me about one recent .*, and we\u2019ll start there\.$/.test(tell.t), tell.f + ': ' + tell.t);
     ok(tell.all.every(x => x[2] && x[3] && x[1].length > 40 && !/undefined/.test(x[1])), 'and all ' + tell.all.length + ' laws ask for one time without reading their answer back, in a line that passes the friend check: ' + JSON.stringify(tell.all.filter(x => !x[2] || !x[3])));
-    await p.click('#sumbody [data-sumdo]'); await p.waitForTimeout(1500); await skip(p); await tap(p); s = await said(p);
+    await p.click('#tdymore-b'); await p.click('#sumbody [data-sumdo]'); await p.waitForTimeout(1500); await skip(p); await tap(p); s = await said(p);
     ok(s.length === 1 && s[0] === HI('Lance') + ' ' + tell.t, 'the Summary button, then the first tap on Story, says it: ' + JSON.stringify(s));
     ok(s[0].split(/\s+/).length <= 55, 'and the whole of it is about 20 seconds said, not half a minute: ' + s[0].split(/\s+/).length + ' words');
     await say(p, 'yes'); s = await said(p);

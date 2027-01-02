@@ -3,6 +3,8 @@
    safety test categories. A phrase scanner is not clinical safety approval. */
 'use strict';
 const fs=require('fs'),path=require('path'),E=require(path.resolve('engine.js'));
+/* 2 January: this holds the ledger composer no press reaches now; tests/quicksubject.js holds the press (qrLedger, engine/qrgen.js) */
+E.qrLedger(true);
 const qr='function atuResize(){}\nvar REL_DOSES='+JSON.stringify(require('../engine.js').CQ_SIZES)+';\n'+fs.readFileSync('atuned_src/ui/quickrelease.js','utf8');
 const release=fs.readFileSync('atuned_src/ui/release.js','utf8');
 const {BY,LINES_PER_CH,meterKey,meterBudget,meterPlanWhole,srcSafe}=E;
