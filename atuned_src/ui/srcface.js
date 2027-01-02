@@ -186,11 +186,11 @@
  const L=document.createElement('canvas'), lx=L.getContext('2d');
  const B=[1,2,3].map(()=>{const c=document.createElement('canvas');return {c,x:c.getContext('2d')};});
  let W0=0,H0=0,DPR=1,running=false,raf=0, Rf=12, RIMON=false;
- /* THE INSTRUMENT RIM, the approved CQ comp (rule 284): two hairline rings and 100 ticks just outside
-    the disc, every tenth longer. Its radii are the comp's own, measured on its pixels (disc radius 276 at
-    1920x1200: rings 283 and 299, ticks 285 to 290 and, every tenth, to 296), as multiples of the disc's. */
- const RIM_R1=1.0242, RIM_R2=1.0821, RIM_T0=1.0338, RIM_T1=1.0507, RIM_T2=1.0725, RIM_N=100, RIM_PAD=2;
- /* on the Story page's own face only, and only when the box is 400 across or more (a phone's 354 wide
+ /* THE ROOM ROUND THE DISC, 2 January. The two hairlines and 100 ticks that stood here are gone, his words:
+   "get rid of these little hashes around the circle". RIM_R2 stays so the disc keeps its size and place;
+   RIM_R1 is where a quest's ring lies (ui/secret.js). */
+const RIM_R1=1.0149, RIM_R2=1.0821, RIM_PAD=2;
+/* on the Story page's own face only, and only when the box is 400 across or more (a phone's 354 wide
     box keeps its disc as it was), so that fine ticks are fine */
  function rimWanted(w,h){
   try{ const hp=canvas.parentNode; if(!hp||!hp.closest||!hp.closest('#stuni')) return false;
@@ -1613,16 +1613,6 @@
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.beginPath(); ctx.arc(cx,cy,Rf-0.75,0,TAU); ctx.lineWidth=1;
   ctx.strokeStyle=`rgba(${mixc([216,213,204],[236,206,148],hiE).join(',')},${(0.22+0.1*hiE+0.3*rimE+0.2*actE*attR[6])})`; ctx.stroke();
-  /* THE INSTRUMENT RIM (see RIM_R1): two hairlines and 100 ticks outside the disc, in the page's ink,
-     drawn straight on the canvas at its own device pixels, so it is as sharp as the face. */
-  if(RIMON){ const ik=rimInk(), kk=Math.min(1.25,RF1/276), e1=RF1*RIM_R1, e2=RF1*RIM_R2, tkv=Math.max(VX.tick,wk?wk.tk:0);
-   ctx.lineCap='butt';
-   ctx.beginPath(); ctx.arc(cx,cy,e1,0,TAU); ctx.strokeStyle=`rgba(${ik},${(0.27+0.2*tkv)*ta})`; ctx.lineWidth=Math.max(0.75,0.8*kk); ctx.stroke();
-   ctx.beginPath(); ctx.arc(cx,cy,e2,0,TAU); ctx.strokeStyle=`rgba(${ik},${0.16*ta})`; ctx.lineWidth=Math.max(0.7,0.7*kk); ctx.stroke();
-   for(let pass=0;pass<2;pass++){ ctx.beginPath();
-    for(let i=0;i<RIM_N;i++){ const lg=i%10===0; if((pass===1)!==lg) continue; const an=-PI/2+i*TAU/RIM_N, c0=Math.cos(an), s0=Math.sin(an), r0=RF1*RIM_T0, r1=RF1*(lg?RIM_T2:RIM_T1);
-     ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1); }
-    ctx.strokeStyle=`rgba(${ik},${(pass?0.59+0.41*tkv:0.27+0.4*tkv)*ta})`; ctx.lineWidth=pass?Math.max(1,1.07*kk):Math.max(0.75,0.67*kk); ctx.stroke(); } }
   /* the beat's light used to leave the face here, a pale ring past the disc's edge at a high CQ. Out, 22
      December, his words: "I don't want it to bleed outside of the ring. We already have that. That wasn't good." */
   ctx.globalCompositeOperation='source-over';
@@ -2284,9 +2274,9 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
   else{ REST=false; wakeFlag=true; prevNow=null; if(live) paint(performance.now()); } }
  window.SrcFace={red:()=>redNames.slice(),answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,touch,refit,listen,think,frameProfile,rest,
   key:()=>KEY,
-  /* what the gates read for the instrument rim: where it is, off the face's own radius */
+  /* what the gates read for the room round the disc: where it is, off the face's own radius */
   inkRead:()=>rimInkRead(),
-  rim:()=>(REST&&(fit(),STALE)&&paint(performance.now()),{on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
+  rim:()=>(REST&&(fit(),STALE)&&paint(performance.now()),{on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   depth:depthState,
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },

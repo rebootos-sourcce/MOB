@@ -465,40 +465,24 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     errs.push(...p.errs); await p.cx.close();
   });
 
-  /* ---------- B16: the instrument rim ---------- */
-  /* Read off the canvas's own alpha. The comp's rim, measured on its pixels: disc 276, rings at 283 and 299, ticks 285 to 290,
-     every tenth to 296, in the page's dark ink. 100 ticks from the top. */
+  /* ---------- B16: the room round the disc ---------- */
+  /* OVERRIDDEN 2 January, his words: "get rid of these little hashes around the circle". It asserted 100 ticks between
+     two hairlines. The disc keeps its size, and the face's canvas draws nothing past it. */
   const RIM = () => {
     const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height, D = c.getImageData(0, 0, w, h).data, rm = SrcFace.rim ? SrcFace.rim() : null;
     if (!rm || !rm.on) return { on: false, has: !!rm };
-    const k = rm.dpr, Rf = rm.rf * k, cx = w / 2, cy = h / 2, TAU = Math.PI * 2;
-    const A = (x, y) => { x = Math.round(x); y = Math.round(y); return x < 0 || y < 0 || x >= w || y >= h ? 0 : D[(y * w + x) * 4 + 3]; };
-    /* the biggest alpha in a radial band at an angle, over three side by side samples so a hairline is not missed between pixels */
-    const band = (ang, r0, r1) => { let m = 0; const c0 = Math.cos(ang), s0 = Math.sin(ang), nx = -s0, ny = c0;
-      for (let r = r0; r <= r1; r += 0.5) for (let o = -0.7; o <= 0.71; o += 0.7) m = Math.max(m, A(cx + c0 * r + nx * o, cy + s0 * r + ny * o)); return m; };
-    const N = rm.n, step = TAU / N; let ticks = 0, longs = 0, shortsBeyond = 0, gaps = 0, darkest = 0;
-    const lo = (rm.t0 * k) + 1, hiS = (rm.t1 * k) - 1, loL = (rm.t1 * k) + 2.5, hiL = (rm.t2 * k) - 1;
-    for (let i = 0; i < N; i++) { const a = -Math.PI / 2 + i * step, inner = band(a, lo, hiS), beyond = band(a, loL, hiL), between = band(a + step / 2, lo, hiL);
-      if (inner >= 10) ticks++; if (i % 10 === 0 && beyond >= 10) longs++; if (i % 10 !== 0 && beyond >= 6) shortsBeyond++; if (between < inner / 2) gaps++; }
-    let r1c = 0, r2c = 0, beyondMax = 0, inkMax = 0; const M = 360;
-    for (let j = 0; j < M; j++) { const a = (j + 0.5) / M * TAU;
-      if (band(a, rm.r1 * k - 0.6, rm.r1 * k + 0.6) >= 8) r1c++; if (band(a, rm.r2 * k - 0.6, rm.r2 * k + 0.6) >= 6) r2c++;
-      beyondMax = Math.max(beyondMax, band(a, rm.r2 * k + 2.5, Math.min(w, h) / 2 - 0.5));
-      const c0 = Math.cos(a), s0 = Math.sin(a); for (let r = rm.t0 * k; r <= rm.t2 * k; r += 1) { const x = Math.round(cx + c0 * r), y = Math.round(cy + s0 * r), i4 = (y * w + x) * 4;
-        if (D[i4 + 3] >= 20) inkMax = Math.max(inkMax, D[i4], D[i4 + 1], D[i4 + 2]); } }
-    return { on: true, n: N, ticks, longs, shortsBeyond, gaps, r1c, r2c, M, beyondMax, inkMax, rf: rm.rf, ink: rm.ink };
+    const k = rm.dpr, Rf = rm.rf * k, cx = w / 2, cy = h / 2;
+    let past = 0, inside = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x + .5 - cx, y + .5 - cy); if (d > Rf + 1.5) past = Math.max(past, D[(y * w + x) * 4 + 3]); else if (d < Rf - 3) inside = Math.max(inside, D[(y * w + x) * 4 + 3]); }
+    return { on: true, past, inside, rf: rm.rf, want: (Math.min(cv.clientWidth, cv.clientHeight) / 2 - 2) / 1.0821 };
   };
   if (want('B16')) for (const [W, H] of SIZES) await S('B16', async () => {
     const T = W + 'x' + H + ': ';
-    g('B16 · the instrument rim at ' + W + 'x' + H);
+    g('B16 · the room round the disc at ' + W + 'x' + H);
     const p = await open(browser, W, H); await p.waitForTimeout(800);
     const r = await p.evaluate(RIM);
-    ok(r.on && r.n === 100 && r.ticks >= 99, 'B16: ' + T + 'a hundred ticks are on the canvas between the disc and the outer ring: ' + JSON.stringify({ on: r.on, n: r.n, ticks: r.ticks }));
-    ok(r.on && r.longs === 10 && r.shortsBeyond === 0, 'B16: ' + T + 'every tenth runs longer (10 long ticks reach the outer band, no short one does): ' + JSON.stringify({ longs: r.longs, shortsBeyond: r.shortsBeyond }));
-    ok(r.on && r.gaps >= 99, 'B16: ' + T + 'and between each pair of ticks there is a gap: ' + r.gaps + ' of 100');
-    ok(r.on && r.r1c >= .98 * r.M && r.r2c >= .98 * r.M, 'B16: ' + T + 'two hairline rings close the full turn (inner ' + r.r1c + ' of ' + r.M + ', outer ' + r.r2c + ' of ' + r.M + ' angles)');
-    ok(r.on && r.beyondMax === 0, 'B16: ' + T + 'nothing is drawn past the outer ring (largest alpha out there ' + r.beyondMax + ')');
-    ok(r.on && r.inkMax <= 90, 'B16: ' + T + 'the ticks are the page\'s dark ink (brightest channel ' + r.inkMax + ', ink ' + r.ink + ')');
+    ok(r.on && r.inside === 255, 'B16: ' + T + 'the disc is drawn: ' + JSON.stringify(r));
+    ok(r.on && r.past === 0, 'B16: ' + T + 'no tick and no hairline: nothing past the disc on the face (largest alpha out there ' + r.past + ')');
+    ok(r.on && Math.abs(r.rf - r.want) <= 0.5, 'B16: ' + T + 'and the disc is the size it was with them: ' + JSON.stringify({ rf: r.rf, want: r.want }));
     errs.push(...p.errs); await p.cx.close();
   });
   if (want('B16')) await S('B16', async () => {
