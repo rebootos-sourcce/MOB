@@ -619,15 +619,19 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => STORE.set('source.ritualhello', JSON.stringify({ [CURP.id]: 1 })));
     await p.click('#stcd-avatar'); await p.waitForTimeout(400);
     const sa = await said(p);
-    ok(sa.length === 1 && /^(The avatar is releasing .+ first\. .+|Your avatar has nothing waiting to release yet\.) Want to open it\?$/.test(sa[0]), 'the avatar tap says what "how is my avatar" says: ' + JSON.stringify(sa));
+    /* CHANGED 2 January (tests/fivebuttons.js): a press shows one line and that service's own choices in the band */
+    ok(sa.length === 1 && sa[0] === 'Your avatar is set. What do you want to do?', 'the avatar tap says one line about the avatar: ' + JSON.stringify(sa));
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stcd-ritual'); await p.waitForTimeout(400);
     const sr = await said(p);
-    ok(sr.length === 1 && /^Today is Box Breathing\. Want to open it\?$/.test(sr[0]) && (await p.evaluate(() => S.tab === TABREAL(TAB.STORY))), 'the ritual tap reads today\'s practice and stays: ' + JSON.stringify(sr));
+    ok(sr.length === 1 && sr[0] === 'Today\u2019s ritual is Box Breathing, 5 minutes.' && (await p.evaluate(() => S.tab === TABREAL(TAB.STORY))), 'the ritual tap reads today\'s practice and stays: ' + JSON.stringify(sr));
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stqrlaunch'); await p.waitForTimeout(500);
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^I\u2019ve been looking at what you\u2019ve told me\. What\u2019s weighing most is fear and shame\. Want to let that go\?$/.test(s[0] || ''), 'the release tap asks exactly what "quick release" asks: ' + JSON.stringify([r.staged, s]));
+    ok(!r.open && /^Your last release was .+\. What now\?$/.test(s[0] || ''), 'the release tap says the last release and offers what to do: ' + JSON.stringify([r.staged, s]));
+    await p.click('#fvband button:text-is("What weighs most")'); await p.waitForTimeout(400);
+    const w = await said(p);
+    ok(/^I\u2019ve been looking at what you\u2019ve told me\. What\u2019s weighing most is fear and shame\. Want to let that go\?$/.test(w[w.length - 1] || ''), 'its choice asks exactly what "quick release" asks: ' + JSON.stringify(w));
     ok(!(await rel(p)).going && p.asks.length === 0, 'and starts nothing before the yes');
     await p.cx.close();
   }

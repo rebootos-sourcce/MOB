@@ -47,20 +47,20 @@ const look = p => p.evaluate(() => {
   const box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(v => Math.round(v * 10) / 10).join(','); };
   const at = {};
   ['#stage', '#stflow', '#stuni', '#srcface'].forEach(s => { const e = document.querySelector(s); at[s] = e ? box(e) : 'gone'; });
-  [...document.querySelectorAll('button,[role=button],select,a[href]')].filter(vis).forEach((e, i) => { at['control ' + (e.id || String(e.getAttribute('aria-label') || i).replace(/^(Press to talk|Listening).*/, 'the face'))] = box(e); });
+  /* 2 January (tests/fivebuttons.js): a press adds one band, a line and its choices, and it is the one thing it
+     may add. Read apart, so everything else on the page is still held to not moving */
+  [...document.querySelectorAll('button,[role=button],select,a[href]')].filter(e => vis(e) && !e.closest('#fvband')).forEach((e, i) => { at['control ' + (e.id || String(e.getAttribute('aria-label') || i).replace(/^(Press to talk|Listening).*/, 'the face'))] = box(e); });
   const fields = [...document.querySelectorAll('input:not([type=hidden]),textarea,[contenteditable=true]')].filter(vis).map(e => e.id || e.tagName);
   const words = [], w = document.createTreeWalker(document.getElementById('stage'), NodeFilter.SHOW_TEXT);
-  for (let t = w.nextNode(); t; t = w.nextNode()) { const e = t.parentElement, s = t.textContent.trim(); if (!s || !vis(e) || e.closest('.sr,.vh,#status,#srcsay,#micsay,title,desc,#sttap')) continue; const r = e.getBoundingClientRect(); if (r.width > 2 && r.height > 8) words.push(s); }
+  for (let t = w.nextNode(); t; t = w.nextNode()) { const e = t.parentElement, s = t.textContent.trim(); if (!s || !vis(e) || e.closest('.sr,.vh,#status,#srcsay,#micsay,title,desc,#sttap,#fvband')) continue; const r = e.getBoundingClientRect(); if (r.width > 2 && r.height > 8) words.push(s); }
   const tap = document.getElementById('sttap'), b = tap && vis(tap) ? tap.getBoundingClientRect() : null;
   const face = document.getElementById('srcface').getBoundingClientRect(), rim = SrcFace.rim(), row = document.querySelector('.st-qrl').getBoundingClientRect();
-  return { at, fields, words, tap: b ? tap.textContent.trim() : '', tapBox: b ? { top: b.top, bottom: b.bottom, left: b.left, right: b.right } : null,
+  const fb = document.getElementById('fvband'), band = fb && vis(fb) ? { line: fb.querySelector('p').textContent, go: [...fb.querySelectorAll('button')].filter(vis).length } : null;
+  return { band, marks: document.querySelectorAll('#fbyes,#fbno').length, at, fields, words, tap: b ? tap.textContent.trim() : '', tapBox: b ? { top: b.top, bottom: b.bottom, left: b.left, right: b.right } : null,
     disc: face.top + face.height / 2 + rim.rf, row: row.top, vw: innerWidth };
 });
 const moved = (a, b) => Object.keys(a.at).filter(k => a.at[k] !== b.at[k]).map(k => k + ' ' + a.at[k] + ' to ' + b.at[k])
-  .concat(Object.keys(b.at).filter(k => !(k in a.at)).map(k => k + ' is new'))
-  /* CHANGED 31 December (tests/fivebuttons.js): a button not set up asks, and Yes and Not now stand over the row
-     to be tapped. They are the one thing a press may add, and everything else still may not move */
-  .filter(k => !/^control fb(yes|no) /.test(k));
+  .concat(Object.keys(b.at).filter(k => !(k in a.at)).map(k => k + ' is new'));
 const added = (a, b) => { const c = a.words.slice(); return b.words.filter(x => { const i = c.indexOf(x); if (i < 0) return true; c.splice(i, 1); return false; }); };
 /* the atmosphere: the face read with the cloud drawn and with it left out of the draw call */
 const airLit = p => p.evaluate(() => { const c = document.getElementById('srcface'), x = document.createElement('canvas'); x.width = c.width; x.height = c.height; const g = x.getContext('2d', { willReadFrequently: true });
@@ -119,7 +119,10 @@ async function press(p, sel) {
       const f = r.seen.flatMap(b => b.fields);
       ok(!r.a.fields.length && !f.length, 'FIELDS ' + R + 'no text field: ' + JSON.stringify([...new Set(f)]));
       const w = [...new Set(r.seen.flatMap(b => added(r.a, b)))];
-      ok(!w.length, 'WORDS ' + R + 'no line added: ' + JSON.stringify(w.slice(0, 4)));
+      ok(!w.length, 'WORDS ' + R + 'no line added outside the band: ' + JSON.stringify(w.slice(0, 4)));
+      const bd = r.seen[r.seen.length - 1].band;
+      ok(!!bd && !!bd.line && bd.go >= 1 && bd.go <= 3, 'BAND ' + R + 'one line and one to three choices: ' + JSON.stringify(bd));
+      ok(r.seen.every(x => !x.marks), 'BAND ' + R + 'no check and no cross');
       ok(r.asked >= 1, 'SPOKEN ' + R + 'the voice was asked for CQ\'s answer');
       const z = r.seen[r.seen.length - 1];
       ok(r.seen.every(b => !b.tap), 'WORDS ' + R + 'nothing is drawn: ' + JSON.stringify(z.tap));

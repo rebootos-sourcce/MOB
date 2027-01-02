@@ -1037,7 +1037,7 @@ function stRender(){
      or the opener, and srcPaint writes it only when it changes. */
   +'<p class="src-say" id="srcsay" aria-live="polite"></p>';
  if(typeof j3Unmount==='function')j3Unmount();
- h.innerHTML=out;
+ if(typeof fvKeep==='function')fvKeep(h,out); else h.innerHTML=out;
  if(STV.dash&&typeof j3Mount==='function')j3Mount();
  mjPlace();
  /* THE LANES AND THE BARS OUTLIVE A RENDER. This emptied both, so every
@@ -1177,7 +1177,9 @@ function stRender(){
  stUniSync(r);
  stHeroPlace();
  if(typeof hubLineRestore==='function')hubLineRestore();
- stMicAnnounce();}
+ stMicAnnounce();
+ /* the rings and the band are painted in the task that wrote the row, never a tick after it */
+ if(typeof fvPaint==='function')fvPaint();}
 /* THE THREE CORNER BOXES' OWN WIRING, 17 November. stRender rewrites the
    whole flow's innerHTML on every call (STV.dash flipping, a tab arrival,
    a profile switch), so .zfold and .rowfold are new elements every time
