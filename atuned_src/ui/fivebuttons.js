@@ -297,6 +297,10 @@ function fvPress(k){
   else if(stopped){HUB.set=null; var line=fvResume(k,same&&q.step!=='ready'&&q.step!=='hello'?q:null), now=fvAfter(); beat={line:line,go:now?now.go:fvOwnGo()};}
   else{HUB.set=null; beat=fvBeat(k);}}
  if(!beat)return false;
+ /* an empty typing line lies where the choices go and hides them (the CSS below), so a press shuts it. One with
+    words in it is left, as theirs */
+ var typed=document.getElementById('hubline');
+ if(window.innerWidth>720&&typed&&!typed.value.trim()){hubLeave(); if(typeof stRender==='function')stRender();}
  fvShow(k,beat);
  fvSay(beat.line);
  return true;}
@@ -382,6 +386,15 @@ function fvStopMoving(){FV.moved.forEach(function(x){x.cancel();}); FV.moved=[];
 /* ONE BAND, 2 January: the line and the choices between the circle and the
    row, laid over the page so nothing moves. It follows the question standing,
    so an answer said aloud turns the choices as a press does */
+/* THE PAGE IS WRITTEN AGAIN UNDER THE BAND, 2 January. stRender runs when her voice starts and when it ends, and
+   the band, a child of the row, left with it: out of the page for 8 to 77 ms, back as a new node that faded in
+   again, and a keyboard's place on a choice was gone. The same node goes back in the same task */
+function fvKeep(h,out){
+ var box=document.getElementById('fvband'), at=document.activeElement;
+ at=box&&box.contains(at)?at:null;
+ h.innerHTML=out;
+ var row=h.querySelector('.st-qrl');
+ if(box&&row){row.appendChild(box); if(at)at.focus({preventScroll:true});}}
 function fvBandPaint(row,busy){
  var box=document.getElementById('fvband');
  if(busy||(FV.band&&FV.band.pid!==CURP.id)||S.tab!==TABREAL(TAB.STORY))FV.band=null;
@@ -410,15 +423,21 @@ function fvBandPaint(row,busy){
  box.setAttribute('data-k',b.k);
  if(box.__key!==key){box.__key=key; box.setAttribute('aria-label',b.line);
   box.firstChild.textContent=typeof srcLineOk!=='function'||srcLineOk(b.line,{kind:'reading'})?b.line:'';
-  box.lastChild.innerHTML=b.go.map(function(c,i){return '<button type="button" class="fv-c" data-fv="'+i+'">'+esc(c.label)+'</button>';}).join('');}
+  box.lastChild.innerHTML=b.go.map(function(c,i){return '<button type="button" class="fv-c" data-fv="'+i+'">'+esc(c.label)+'</button>';}).join('');
+  /* it fades in for a new line only. A stylesheet's animation starts over every time its node is put back */
+  if(box.__line!==b.line){box.__line=b.line;
+   if(!rbStill()&&box.animate)[box.firstChild,box.lastChild].forEach(function(x,i){
+    x.animate([{opacity:0},{opacity:1}],{duration:160,delay:i?250:100,easing:'ease',fill:'backwards'});});}}
  /* three equal gaps between the ring's foot, the line, the choices and the row */
- var face=document.getElementById('srcface')||document.getElementById('stuni'), gap=15;
+ var face=document.getElementById('srcface'), gap=15;
+ /* mid rewrite the face is still parked off the page and has no box */
+ if(!face||!face.getClientRects().length)face=document.getElementById('stuni');
  if(face){var f=face.getBoundingClientRect(), r=row.getBoundingClientRect(), foot=f.top+f.height/2+Math.min(f.width,f.height)/2;
-  /* the disc carries an engraved band 44 wide outside its glass (ui/srcface.js), past the face's own box, and
-     the line sat on it */
-  var rim=typeof SrcFace!=='undefined'&&SrcFace.rim&&SrcFace.rim();
-  if(rim&&rim.on)foot=Math.max(foot,f.top+f.height/2+rim.rf+44);
-  gap=Math.max(6,Math.min(15,Math.floor((r.top-foot-72)/3)));}
+  /* SeaQ's ring reaches past the face's own box (ui/seaqring.js), and measured off the face alone the line,
+     the choices and the row were left 6 apart under it */
+  var ring=typeof seaqRingAt==='function'&&seaqRingAt();
+  if(ring)foot=Math.max(foot,f.top+f.height/2+SEAQ_RING_S.rf+SEAQ_RING_S.out);
+  gap=Math.max(6,Math.min(28,Math.round((r.top-foot-box.firstChild.offsetHeight-box.lastChild.offsetHeight)/3)));}
  box.style.setProperty('--fv-g',gap+'px');}
 /* ONE SMALL SETTLE, THEN THE NEXT ONE BREATHES THREE TIMES AND STOPS. At the fortieth look three beats and
    silence does not nag */
@@ -502,17 +521,26 @@ if(typeof document!=='undefined'){
   /* a ring colour each while its setup is open (the team's pick off the seat colours, which both lights carry) */
   '#stcd-thread{--fb-c:var(--eye)}#stqrlaunch{--fb-c:var(--root)}#stcd-avatar{--fb-c:var(--solar)}#stcd-ritual{--fb-c:var(--heart)}#stcd-audio{--fb-c:var(--throat)}',
   '.st-qrl>.st-qrl-btn[data-set][data-open="1"]>.fb-ring{stroke:var(--fb-c);stroke-width:2.5;stroke-dasharray:none}',
-  '#fvband{position:absolute;bottom:calc(100% + var(--fv-g,15px));left:50%;transform:translateX(-50%);z-index:5;width:min(720px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:var(--fv-g,15px);text-align:center;color:var(--ink);animation:fvIn .16s ease .1s both}',
+  '#fvband{position:absolute;bottom:calc(100% + var(--fv-g,15px));left:50%;transform:translateX(-50%);z-index:5;width:min(720px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:var(--fv-g,15px);text-align:center;color:var(--ink)}',
   '#fvband>p{margin:0;font-size:20px;line-height:28px;font-weight:500}',
-  '#fvband>div{display:flex;justify-content:center;gap:16px;width:100%;animation:fvIn .16s ease .25s both}',
+  '#fvband>div{display:flex;justify-content:center;gap:16px;width:100%}',
   '#fvband .fv-c{flex:0 1 224px;min-width:0;height:44px;padding:0 8px;border-radius:999px;border:1.5px solid var(--fb-c,var(--ink));background:var(--bg,#fff);color:var(--ink);font:500 16px/20px inherit;font-family:inherit;cursor:pointer}',
   '#fvband[data-k=thread]{--fb-c:var(--eye)}#fvband[data-k=release]{--fb-c:var(--root)}#fvband[data-k=avatar]{--fb-c:var(--solar)}#fvband[data-k=ritual]{--fb-c:var(--heart)}#fvband[data-k=audio]{--fb-c:var(--throat)}',
-  '@keyframes fvIn{from{opacity:0}to{opacity:1}}',
-  '@media (prefers-reduced-motion:reduce){#fvband,#fvband>div{animation:none}}',
   '@media(max-width:720px){#fvband{gap:8px}#fvband>p{font-size:18px;line-height:26px}#fvband>div{gap:8px}#fvband .fv-c{height:52px;font-size:15px}}',
   /* the row 40 in from the frame's foot, the corner symbols' own inset from its top. Their sides are held to the
      comp (tests/storycq.js B19) and are left where they are */
   '@media(min-width:721px){#story .cq-bare .st-qrl{margin-bottom:21px}}',
+  /* ROOM FOR THREE EQUAL GAPS UNDER THE RING, 2 January. Made always and never on a press, so nothing moves:
+     the row sits up to 26 lower, and on a short screen the circle is smaller and the row keeps its place
+     (the height taken from it is handed to the row's margin). Shrinking alone gains nothing, as the
+     column is centred and the row rises with it */
+  '@media(min-width:1200px){#story{--fv-cut:clamp(0px,calc((900px - 100vh)*.29),60px)}'+
+   'body.tab-story:not(.st-full) #story #stflow.st-simple.cq-bare .st-uni{height:calc((100vh - 136px)*0.5893 + 4px - var(--fv-cut))}'+
+   'body.tab-story:not(.st-full) #story .cq-bare .st-qrl{margin-top:calc(14px + var(--fv-cut));position:relative;top:var(--fv-down)}'+
+   '#story{--fv-down:clamp(0px,calc((1000px - 100vh)*.5),26px)}'+
+   '#story .st-tbox .st-hline{translate:0 var(--fv-down)}#story:has(#fvband) .st-tbox .st-hline{translate:0 calc(var(--fv-down) - 14px)}}',
+  /* the typing line opens where the choices are, and lay across them: while it is open the words answer */
+  '@media(min-width:721px){#story:has(.st-tbox .st-hline) #fvband>div{visibility:hidden}}',
   '@media(max-width:720px){#story #stflow.cq-bare .st-qrl{top:var(--fb-top,0px)}}'
  ].join('\n');
  document.head.appendChild(fvCss);

@@ -292,9 +292,11 @@ async function oneWidth(browser, W, H) {
       key: [Math.round(k.top - st.top), Math.round(k.left - st.left)], talk: [Math.round(t.top - st.top), Math.round(st.right - t.right)], wide: document.documentElement.scrollWidth <= innerWidth }; });
   ok(m.gap === 16 && m.wide, 'the row gap is 16: ' + J(m));
   if (W > 720) {
-    ok(Math.abs(m.below - 40) <= 1, 'the row is 40 in from the frame\'s foot: ' + m.below);
+    /* 2 January: on a short window the row sits lower, up to 26, to leave three gaps under SeaQ's ring */
+    ok(m.below >= 14 && m.below <= 41, 'the row stays inside the frame\'s foot: ' + m.below);
     ok(Math.abs(m.key[0] - m.talk[0]) <= 1 && Math.abs(m.key[0] - 40) <= 1, 'level with the corner symbols, 40 in from the top: ' + J([m.key, m.talk]));
   } else ok(Math.abs(m.above - m.below) <= 2, 'the space above the row and below it is equal: ' + m.above + ' and ' + m.below);
+  if (W >= 1200) await threeGaps(p);
   await p.cx.close();
 
   g(W + 'x' + H + ' · A WORKED EXAMPLE IS ASKED NOTHING');
@@ -304,6 +306,46 @@ async function oneWidth(browser, W, H) {
   await press(p, 'ritual');
   const eb = await band(p);
   ok(eb.line === 'This is an example, not your record.' && J(eb.go.map(x => x.nm)) === J(['Go to mine', 'See its page']) && eb.marks === 0, 'an example says so and offers their own record: ' + J([eb.line, eb.go.map(x => x.nm)]));
+  await p.cx.close();
+}
+
+/* 2 January: measured off the ring's outer edge, the line, the choices and the row were 6 apart */
+async function threeGaps(p) {
+  await press(p, 'ritual'); await p.waitForTimeout(900);
+  const g3 = await p.evaluate(() => { const r = e => e.getBoundingClientRect(), f = r(document.getElementById('srcface')), a = r(document.querySelector('#fvband p')), b = r(document.querySelector('#fvband button')), row = r(document.querySelector('.st-qrl'));
+    return [!!seaqRingAt(), Math.round(a.top - (f.top + f.height / 2 + SEAQ_RING_S.rf + SEAQ_RING_S.out)), Math.round(b.top - a.bottom), Math.round(row.top - b.bottom)]; });
+  ok(g3[0] && g3.slice(1).every(x => x >= 15) && Math.max(...g3.slice(1)) - Math.min(...g3.slice(1)) <= 4, (await p.evaluate(() => innerWidth + 'x' + innerHeight)) + ' three even gaps of 15 or more under her ring: ' + J(g3));
+}
+
+/* 2 January: the row is written again when the voice starts and ends, and the band went with it for up to 77 ms,
+   came back new and faded in again, twice a press, and a keyboard lost the choice it was on */
+async function keeps(browser, w, h) {
+  const p = await open(browser, w, h);
+  await p.evaluate(() => {
+    const K = window.__k = { gone: 0, again: 0, node: null, line: null, seen: new Set(), faded: new Set() };
+    const look = () => {
+      const b = document.getElementById('fvband');
+      if (!b) { if (K.node) { K.gone++; K.node = null; } return; }
+      if (K.node !== b) { if (K.line !== null && K.line === b.querySelector('p').textContent) K.gone++; K.node = b; }
+      K.line = b.querySelector('p').textContent;
+      for (const a of b.getAnimations({ subtree: true })) {
+        if (K.seen.has(a)) continue;
+        const key = K.line + '|' + a.effect.target.tagName;
+        if (K.faded.has(key)) K.again++;
+        K.seen.add(a); K.faded.add(key);
+      }
+    };
+    new MutationObserver(look).observe(document.body, { subtree: true, childList: true });
+    setInterval(look, 16);
+  });
+  await p.click('#stcd-ritual'); await p.waitForTimeout(900);
+  await p.evaluate(() => document.querySelectorAll('#fvband button')[1].focus());
+  await p.evaluate(() => stRender()); await p.waitForTimeout(700);
+  await p.evaluate(() => stRender()); await p.waitForTimeout(700);
+  const k = await p.evaluate(() => ({ gone: __k.gone, again: __k.again, said: __voice.length, focus: document.activeElement && document.activeElement.closest('#fvband') ? document.activeElement.textContent : '' }));
+  ok(k.said > 0 && k.gone === 0, w + ' the line and the choices never leave the page while she says them: ' + J(k));
+  ok(k.again === 0, w + ' they fade in once, never again for the same line: ' + J(k));
+  ok(k.focus !== '', w + ' a keyboard keeps the choice it was on: ' + J(k));
   await p.cx.close();
 }
 
@@ -323,9 +365,13 @@ async function quest(browser) {
 (async () => {
   const browser = guardBrowser(await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] }));
   try {
-    for (const [w, h] of [[1440, 900], [390, 844]]) {
+    for (const [w, h] of [[1440, 900], [390, 844], [1920, 1080]]) {
+      try { await keeps(browser, w, h); } catch (e) { ok(false, w + ' keeps: ' + String(e.message).split('\n')[0]); } }
+    if (!process.env.KEEPS) for (const [w, h] of [[1440, 900], [390, 844]]) {
       try { await oneWidth(browser, w, h); } catch (e) { ok(false, w + ': ' + String(e.message).split('\n')[0]); } }
-    try { await quest(browser); } catch (e) { ok(false, 'quest: ' + String(e.message).split('\n')[0]); }
+    if (!process.env.KEEPS) for (const [w, h] of [[1366, 768], [1280, 720]]) {
+      try { const p = await open(browser, w, h); await threeGaps(p); await p.cx.close(); } catch (e) { ok(false, w + ': ' + String(e.message).split('\n')[0]); } }
+    if (!process.env.KEEPS) try { await quest(browser); } catch (e) { ok(false, 'quest: ' + String(e.message).split('\n')[0]); }
   } finally { await browser.close(); }
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  - ' + f)); process.exit(1); }

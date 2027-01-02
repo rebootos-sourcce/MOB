@@ -40,7 +40,7 @@ const open=async(w,h,ctx)=>{const c=ctx||await b.newContext({viewport:{width:w,h
    return {list:r?r.innerHTML:'',mid:h+(l?l.innerHTML:''),ins:(i?i.innerText:'')+getComputedStyle(document.getElementById('rpanel')).backgroundColor};};
   /* Insight's words against the ground really behind them, through every box up to the page, and whether its one press is on the page */
   window.xread=()=>{const n=c=>{const m=c.match(/[\d.]+/g).map(Number);return [m[0],m[1],m[2],m[3]===undefined?1:m[3]];},L=c=>{const v=c.slice(0,3).map(x=>(x/=255)<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2];};let low=99,at='';
-   document.querySelectorAll('#rpanel .lsec-hd span,#insight .avi-nm,#insight .avi-ns b,#insight .avi-ns span,#insight h2,#insight .avi-q,#insight .avi-go span,#insight .avi-bt').forEach(e=>{if(!e.getClientRects().length)return;let g=[255,255,255],s=[];for(let p=e;p;p=p.parentElement){const c=n(getComputedStyle(p).backgroundColor);if(c[3]){s.push(c);if(c[3]===1)break;}}s.reverse().forEach(c=>{g=g.map((x,i)=>x*(1-c[3])+c[i]*c[3]);});
+   document.querySelectorAll('#rpanel .lsec-hd span,#insight .avi-nm,#insight .avi-ns b,#insight .avi-ns span,#insight .avi-word,#insight .avi-num,#insight .avi-far,#insight .avi-pull p,#insight .avi-ln b,#insight h2,#insight .avi-q,#insight .avi-go span,#insight .avi-bt').forEach(e=>{if(!e.getClientRects().length)return;let g=[255,255,255],s=[];for(let p=e;p;p=p.parentElement){const c=n(getComputedStyle(p).backgroundColor);if(c[3]){s.push(c);if(c[3]===1)break;}}s.reverse().forEach(c=>{g=g.map((x,i)=>x*(1-c[3])+c[i]*c[3]);});
     const a=L(n(getComputedStyle(e).color)),b=L(g),k=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(k<low){low=k;at=e.className+' '+e.textContent.slice(0,20);}});
    const b=document.querySelector('.avi-bt'),p=document.getElementById('rpanel').getBoundingClientRect(),z=b&&b.getBoundingClientRect(),o=[...document.querySelectorAll('#rpanel .lsec-bd>*')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().height>4).map(e=>e.id);
    return {low:+low.toFixed(2),at,btn:!b||(z.bottom<=p.bottom+.5&&z.top>=p.top),has:!!b,only:o.join()};};
@@ -105,8 +105,8 @@ ok(T.was===T.now,'an example\u2019s record is not touched');
 
 console.log('=== insight, an example ===');
 for(const [w,k,s,re,bt] of [['Marcus','Crown','be',/Five days out of six/,'Mark it done'],['Marcus','Crown','rel',/They go quiet/,'Release the anger'],['Ana','Solar','be',/ten minutes in the park/,'Mark it done'],['Gordon','Crown','rel',/The room went quiet/,'Start the release']]){
- await go(p,w);const o=await p.evaluate(([k,s])=>{xhit('[data-avway='+s+']');xhit('[data-avrow="'+k+'"]');const r=computeSeen().seats[BANDS.indexOf(k)];return {h:(xq('.avi h2')||{}).textContent||'',b:(xq('.avi-bt')||{}).textContent||'',n:(xq('.avi-ns b')||{}).textContent||'',real:String(Math.round((s==='rel'?r.weight:r.ig)*100))};},[k,s]);
- ok(re.test(o.h)&&o.b===bt&&o.n===o.real,w+' '+k+' '+s+': its line, its press, and the engine\u2019s number, '+JSON.stringify(o));}
+ await go(p,w);const o=await p.evaluate(([k,s])=>{xhit('[data-avway='+s+']');xhit('[data-avrow="'+k+'"]');const r=computeSeen().seats[BANDS.indexOf(k)];return {h:(xq('.avi h2')||{}).textContent||'',b:(xq('.avi-bt')||{}).textContent||'',n:(xq('.avi-num')||{}).textContent||'',real:s==='rel'?'':String(Math.round(r.ig*100+1e-9)),f:(xq('[data-avlink=feeling] b')||{}).textContent||''};},[k,s]);
+ ok(re.test(o.h)&&o.b===bt&&o.n===o.real&&(s==='be')===!o.f,w+' '+k+' '+s+': its line, its press, the engine\u2019s number on Becoming and the chain on Releasing, '+JSON.stringify(o));}
 const R=await p.evaluate(()=>{xhit('[data-avrow=Root]');const b=xq('.avi-bt');if(!b)return {};b.click();const i=(RUN.plan||RUN.ids||[]),o={open:RUN.open,at:JSON.stringify(RUN.plan||[]).slice(0,80),seat:BY[parseInt((RUN.plan||[])[0],10)]};o.seat=o.seat&&o.seat.b;relClose&&relClose();return o;});
 ok(R.open&&R.seat==='Root','the release opens at the picked point, '+JSON.stringify(R));
 /* the press says a feeling and opens on that feeling, for every example, at every point and the three */
@@ -129,10 +129,13 @@ const made=await p.evaluate(()=>{const pr=blankProfile('Real person'),at=new Dat
  const ok=pImport(JSON.stringify(pr));setTab(TAB.INTAKE);render();renderAvatar();return {ok:!!ok,err:IMPORT_ERR,own:avOwn(),un:computeSeen().unread};});
 ok(made.ok&&made.own&&!made.un,'a real record is open, '+JSON.stringify(made));
 await wait(500);
-const G=await p.evaluate(()=>{const o={};xhit('[data-avway=rel]');xhit('[data-avrow=Heart]');o.h=(xq('.avi h2')||{}).textContent||'';o.q=(xq('.avi-q')||{}).textContent||'';o.b=(xq('.avi-bt')||{}).textContent||'';xhit('[data-avrow=Crown]');o.h2=(xq('.avi h2')||{}).textContent||'';xhit('[data-avway=be]');o.h3=(xq('.avi h2')||{}).textContent||'';o.b3=(xq('.avi-bt')||{}).textContent||'';o.ask=AV_ASK.Crown.ask[1];return o;});
-ok(G.h===''&&/my chest went tight/.test(G.q)&&/^Release /.test(G.b),'their own sentence at the heart and a release, and no line made up, '+JSON.stringify(G));
+const G=await p.evaluate(()=>{const o={};xhit('[data-avway=rel]');xhit('[data-avrow=Heart]');o.h=(xq('.avi h2')||{}).textContent||'';o.q=(xq('.avi-q')||{}).textContent||'';o.b=(xq('.avi-bt')||{}).textContent||'';xhit('[data-avrow=Crown]');o.h2=(xq('.avi h2')||{}).textContent||'';xhit('[data-avway=be]');o.h3=(xq('.avi h2')||{}).textContent||'';o.b3=(xq('.avi-bt')||{}).textContent||'';o.d3=(xq('.avi-go>span')||{}).textContent||'';o.ask=AV_ASK.Crown.ask[1];return o;});
+/* CHANGED 2 January 2027 (his words: the insight needs to be more meaningful): where nobody wrote a line, the stage's own line
+   stands (engine/data/avstages.js), and nothing else is said about them */
+const SL=await p.evaluate(()=>[avStageOf(avState(),'Heart').line,avStageOf(avState(),'Crown').line]);
+ok(G.h===SL[0]&&/my chest went tight/.test(G.q)&&/^Release /.test(G.b),'their own sentence at the heart and a release, and no line but the stage\u2019s own, '+JSON.stringify(G));
 /* CHANGED 1 January 2027, design's second check: Becoming asks the point's own question there, and still says nothing about them */
-ok(G.h2===''&&G.h3===G.ask&&G.b3==='Answer it','nothing written at the crown, so nothing is said there: Releasing is silent and Becoming asks, '+JSON.stringify(G));
+ok(G.h2===SL[1]&&G.h3===SL[1]&&G.d3===G.ask&&G.b3==='Answer it','nothing written at the crown: the stage\u2019s line stands, and Becoming asks the point\u2019s question over Answer it, '+JSON.stringify(G));
 const say=async(sel,v)=>{await p.evaluate(s=>xhit(s),sel);await p.keyboard.type(v);await p.keyboard.press('Enter');await wait(80);};
 await p.evaluate(()=>{xhit('[data-avrow=Crown]');xhit('.avr-ad');});await p.evaluate(()=>xhit('.avr-pick button'));
 await p.evaluate(()=>xhit('[data-avsubav=Leader]'));
@@ -212,24 +215,67 @@ console.log('=== seven rows on a screen 800 high ===');
  ok(!bad.length,'Whole, the seven, and the rows above the crown and below the root stand in sight at 1280 by 800, and no press is under 44, '+JSON.stringify(bad.slice(0,4)));
  await c.close();}
 console.log('=== the three are tiles, and six fit in one row ===');
-/* 2 January 2027, second ruling the same day: the tags still look lame. Warrior, Creator and Leader are the Field's tile with
-   the name under it, in the Compass's deep seat colors. The product has three, so the gate gives itself six */
+/* 2 January 2027, later the same day: the buttons just need to be consistent with the rest of the site. Warrior, Creator and
+   Leader are the Field's tile, a white mark on the Compass's deep seat colors, no word under it, the name on the heading, the
+   hover tip and for a screen reader. The product has three, so the gate gives itself six */
 {for(const [w,h] of [[1920,1080],[1440,900],[1280,800],[390,844]]){const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});await c.addInitScript(require('./seed.js').FULL_SIGHT);const t=await open(w,h,c);
  const look=()=>t.evaluate(()=>{const g=xq('.avr-three'),T=[...g.querySelectorAll('.avr-sub')],r=x=>x.getBoundingClientRect(),P=r(xq('#avrail'));
-  return {n:T.length,rows:new Set(T.map(x=>Math.round(r(x).top))).size,
-   cut:T.filter(x=>{const s=x.querySelector(':scope>span'),z=r(s);return s.getClientRects().length!==1||z.left<P.left-.5||z.right>P.right+.5||r(x).right>P.right+4.5;}).length,
-   apart:T.every((x,i)=>!i||r(x.querySelector(':scope>span')).left>=r(T[i-1].querySelector(':scope>span')).right),
-   under:T.every(x=>r(x.querySelector(':scope>span')).top>=r(x.querySelector('svg')).bottom),
+  return {n:T.length,rows:new Set(T.map(x=>Math.round(r(x).top))).size,cut:T.filter(x=>r(x).right>P.right+4.5||r(x).left<P.left-4.5).length,
+   words:T.filter(x=>x.innerText.trim()).length,named:T.every(x=>x.getAttribute('aria-label')&&x.getAttribute('data-tip')),
    small:Math.round(Math.min(...T.map(x=>r(x).height))),
    tile:T.map(x=>getComputedStyle(x,'::before').backgroundColor),mark:[...new Set(T.map(x=>getComputedStyle(x).color))]};});
  await go(t,'Marcus');const three=await look();
  await t.evaluate(()=>{[['Healer','Warrior'],['Lover','Creator'],['Sage','Ruler']].forEach(([k,a],i)=>AVM_SUBS.push({k,a,g:AVM_SUBS[i].g,ic:AVM_SUBS[i].ic}));});
  await go(t,'Marcus');const six=await look();
- ok(three.n===3&&three.rows===1&&!three.cut&&three.under&&three.small>=44&&three.tile.join('|')==='rgb(200, 54, 47)|rgb(180, 88, 12)|rgb(133, 101, 0)'&&three.mark.join()==='rgb(255, 255, 255)',w+'x'+h+': three tiles in one row, deep red, orange and yellow, a white mark, the name under it, 44 high, nothing cut, '+JSON.stringify(three));
- ok(six.n===6&&six.rows===1&&!six.cut&&six.apart&&six.under&&six.small>=44,w+'x'+h+': six fit in one row, no two names touching, '+JSON.stringify(six));
- const o=await t.evaluate(async()=>{xhit('[data-avsubav=Sage]');await new Promise(r=>setTimeout(r,120));return !!xq('.avr-sheet');});
- ok(o,w+'x'+h+': and a tile opens the same way');
+ ok(three.n===3&&three.rows===1&&!three.cut&&!three.words&&three.named&&three.small>=44&&three.tile.join('|')==='rgb(200, 54, 47)|rgb(180, 88, 12)|rgb(133, 101, 0)'&&three.mark.join()==='rgb(255, 255, 255)',w+'x'+h+': three tiles in one row, deep red, orange and yellow, a white mark, no word under it, named, 44 high, '+JSON.stringify(three));
+ ok(six.n===6&&six.rows===1&&!six.cut&&!six.words&&six.small>=44,w+'x'+h+': six fit in one row, '+JSON.stringify(six));
+ const o=await t.evaluate(async()=>{xhit('[data-avsubav=Sage]');await new Promise(r=>setTimeout(r,120));return !!xq('.avr-sheet')&&xq('.avr-kinds .avr-lit').textContent==='Sage';});
+ ok(o,w+'x'+h+': a tile opens the same way, and its name stands on the heading');
  await c.close();}}
+console.log('=== the stages, the path and the tiles ===');
+/* 2 January 2027, his words: "show our stages to be coming as opposed to saying like 46%", "the insight, needs to be more
+   meaningful", "the buttons just need to be consistent with the rest of the site". The cutoffs and the five words are written
+   out here again on purpose, so a change to the data file cannot move them unseen */
+{const CUT=[0,.2,.4,.6,.8],WORD=['Stirring','Opening','Steadying','Flowing','Embodied'],WHO=['Marcus','Ana','Gordon','Tomas','Derek','Abraham','Rosa','Lance 50'];
+ const c=await b.newContext({viewport:{width:1920,height:1080},reducedMotion:'reduce'});await c.addInitScript(require('./seed.js').FULL_SIGHT);const t=await open(1920,1080,c),S=[],L=[],P=[],W=[];let links={feeling:0,saboteur:0,complex:0},rows=0;
+ for(const n of WHO){await go(t,n);
+  const r=await t.evaluate(async([CUT,WORD])=>{const nap=()=>new Promise(r=>setTimeout(r,60)),o={s:[],l:[],p:[],w:[],links:{feeling:0,saboteur:0,complex:0},rows:0},R=computeSeen();
+   const stage=v=>CUT.filter(c=>v+1e-9>=c).length-1,pct=v=>String(Math.round(v*100+1e-9)),leaf=x=>x.parts?[].concat(...x.parts.map(leaf)):[x];
+   xhit('[data-avway=be]');xhit('[data-ava=whole]');await nap();
+   for(const k of ['whole',...BANDS]){if(k!=='whole'){xhit('[data-avrow="'+k+'"]');await nap();}
+    const row=xq('[data-avrow="'+k+'"]'),tail=row.querySelector('.fr-v').textContent,st=row.querySelector('[data-avstage]'),word=(xq('.avi-word')||{}).textContent,h=(xq('.avi h2')||{}).textContent||'';
+    if(R.unread){if(st||xq('.avi-stg')||/\d/.test(tail))o.s.push([k,'unread',tail]);continue;}
+    const v=k==='whole'?R.CQ/100:R.seats[BANDS.indexOf(k)].ig,i=stage(v);o.rows++;
+    const say=PEOPLE[S.who]&&(AV_SAY[PEOPLE[S.who].nm]||{})[k],want=say&&say.be&&say.be.h||(typeof AV_STAGES!=='undefined'?AV_STAGES.lines[k][i]:'NO STAGES');
+    if(/[\d%]/.test(tail)||!st||+st.dataset.avstage!==i||tail!==WORD[i]||st.querySelectorAll('i').length!==5||st.querySelectorAll('i.on').length!==i+1||word!==WORD[i]||(xq('.avi-num')||{}).textContent!==(k==='whole'?String(Math.round(R.CQ+1e-9)):pct(v))||h!==want||/\d%/.test(xq('#insrd').innerText))o.s.push([k,tail,word,i,h.slice(0,30)]);
+    const pl=xq('.avi-pull p');if(pl){const m=/^(.+), and it feeds (.+)\.$/.exec(pl.textContent),sab=m&&R.sabs.filter(x=>x.nm===m[2]&&!x.unnamed)[0];
+     if(!sab||!leaf(sab).some(x=>(k==='whole'||x.b===k)&&x.held>0&&x.cf&&insNoun(x.cf)===m[1].toLowerCase()))o.p.push([k,pl.textContent]);}
+    if(k==='whole'){const v7=BANDS.map((b,j)=>+pct(R.seats[j].ig)),hi=Math.max(...v7),lo=Math.min(...v7),one=x=>v7.filter(y=>y===x).length===1,top=one(hi)?AV_OF[BANDS[v7.indexOf(hi)]].nm:'',low=one(lo)?BANDS[v7.indexOf(lo)]:'';
+     const want=[top&&top+' is furthest along.',low&&AV_OF[low].nm+' is where it slows down.'].filter(Boolean).join(' '),got=(xq('.avi-far')||{}).textContent||'';if(got!==want)o.w.push([got,want]);
+     const bt=xq('.avi-bt[data-avi=low]');if(low){if(!bt||bt.textContent!=='Open '+AV_OF[low].nm)o.w.push(['button',bt&&bt.textContent]);else{bt.click();await nap();if((xq('[data-avrow="'+low+'"]')||{}).getAttribute('aria-expanded')!=='true')o.w.push(['did not open',low]);xhit('[data-ava=whole]');await nap();}}}
+    else{xhit('[data-ava=whole]');await nap();}}
+   xhit('[data-avway=rel]');await nap();
+   for(const k of ['whole',...BANDS]){xhit('[data-ava=whole]');if(k!=='whole')xhit('[data-avrow="'+k+'"]');await nap();
+    const e=[...document.querySelectorAll('.avi-chain [data-avlink]')],bt=xq('.avi-bt[data-avin]');if(R.unread||!bt){if(e.length&&R.unread)o.l.push([k,'unread']);continue;}
+    const nd=BY[+bt.dataset.avin],nm=e.map(x=>x.querySelector('b').textContent),kinds=e.map(x=>x.dataset.avlink).join();e.forEach(x=>{o.links[x.dataset.avlink]++;if(!x.querySelector('svg path'))o.l.push([k,'no mark',x.textContent]);});
+    const named=R.sabs.filter(x=>!x.unnamed&&!x.over&&leaf(x).indexOf(nd)>=0),sab=named.filter(x=>x.nm===nm[1])[0],cx=sab?R.cxs.filter(x=>x.parts.some(p=>p.nm===sab.nm)):[];
+    const good=nm.length&&(nm[0].toLowerCase()===insNoun(nd.cf)||nd.cf==='Sad'&&nm[0]==='Grief')&&nd.held>0&&(named.length?!!sab&&kinds===(cx.length?'feeling,saboteur,complex':'feeling,saboteur')&&(!cx.length||cx.some(x=>x.nm===nm[2])):kinds==='feeling');
+    if(!good)o.l.push([k,nd.k,kinds,nm,named.map(x=>x.nm)]);}
+   return o;},[CUT,WORD]);
+  r.s.forEach(x=>S.push([n,...x]));r.l.forEach(x=>L.push([n,...x]));r.p.forEach(x=>P.push([n,...x]));r.w.forEach(x=>W.push([n,...x]));rows+=r.rows;for(const k in links)links[k]+=r.links[k];}
+ ok(!S.length&&rows>=48,'no percent on any row, each stage is its cutoff, five steps filled to it, the number small and the line in Insight, '+rows+' rows, '+JSON.stringify(S.slice(0,4)));
+ ok(!W.length,'Whole says who is furthest along and where it slows, and its button opens that point, '+JSON.stringify(W.slice(0,4)));
+ ok(!L.length&&links.feeling>20&&links.saboteur>0&&links.complex>0,'every link of the path is on the record and none is left out, '+JSON.stringify([links,L.slice(0,4)]));
+ ok(!P.length,'what pulls on a point is a feeling held there and a named saboteur it feeds, '+JSON.stringify(P.slice(0,4)));
+ await go(t,'You');const u=await t.evaluate(()=>({st:document.querySelectorAll('[data-avstage],.avi-stg,.avi-chain,.avi-pull').length,t:xq('#insrd').innerText}));
+ ok(u.st===0&&/Not read yet/.test(u.t),'nothing unread shows a stage, '+JSON.stringify(u));await c.close();}
+{for(const [w,h] of [[1920,1080],[1280,800],[390,844]]){const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});await c.addInitScript(require('./seed.js').FULL_SIGHT);const t=await open(w,h,c);
+ const o=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,500)),m=L=>{if(L.length<2)return 'MISSING';const a=L[0].getBoundingClientRect(),z=L[1].getBoundingClientRect(),c=getComputedStyle(L[0],'::before');return [Math.round(a.width*2)/2,a.height,Math.round((z.left-a.left)*2)/2,c.left,c.top,c.right,c.bottom,c.borderRadius].join(' ');};
+  xwho('Derek');setTab(TAB.FIELD);render();await nap();const F=m([...document.querySelectorAll('#lbrow .lb')]);xwho('Derek');xhit('[data-avtile=avatar]');await nap();
+  const A=['.avr-tiles','.avr-lays','.avr-three'].map(s=>m([...document.querySelectorAll('#avrail '+s+' .lb')]));
+  return {F,A,words:[...document.querySelectorAll('#avrail .avr-strip .lb,#avrail .avr-three .lb')].filter(x=>x.innerText.trim()||!x.getAttribute('aria-label')||!x.getAttribute('data-tip')).length,head:[...document.querySelectorAll('#avrail .avr-strip .fr-h,#avrail .avr-kinds .fr-h')].map(x=>x.textContent)};});
+ ok(o.A.every(a=>a===o.F),w+': width, height, gap and radius of all three rows are the Field\u2019s tile\u2019s, '+JSON.stringify(o));
+ ok(!o.words&&o.head[0]==='Avatar'&&/^Energetics/.test(o.head[1])&&o.head[2]==='Archetypes',w+': no word under a tile, each named, under the Field\u2019s small headings, '+JSON.stringify(o.head));await c.close();}}
 console.log('=== the left menu and Insight wear the Field\u2019s own parts ===');
 /* 2 January 2027, his words: "that whole left menu, it looks like nothing else in the rest of the site" and "The insight panel
    looks nothing like the rest of the site either". The Field is the measure: the same computed style, read off both pages */
@@ -239,22 +285,20 @@ for(const [w,h,dark] of [[1920,1080,false],[1920,1080,true]]){const c=await b.ne
   const tile=av?'.avr-strip .avr-lay[aria-pressed=true]':'#lbrow .lb[aria-pressed="true"]',row=av?'.avr-seats [data-avrow=Crown]':'#frows .fr-s:nth-child(2) .fr-r',sec=av?'.avr-rows.fr-s':'#frows .fr-s:nth-child(2)';
   return {ground:g('#lpanel','background-color background-image')+(av?[...document.querySelectorAll('#avrail,#avrail .avr-low,#avrail .avr-card,#avrail .avr-rows,#avrail .avr-g')].filter(e=>!/rgba\(0, 0, 0, 0\)/.test(getComputedStyle(e).backgroundColor)).map(e=>' painted .'+e.className).join(''):''),
    tile:g(tile,'height border-top-left-radius background-color left right','::before'),
-   row:g(row,'height'),type:g(row+' .fr-n','font-size font-weight font-family color'),number:av?g(row+' .fr-v','font-size font-weight color'):g('#frows .fr-v .stw-w, #frows .fr-v','color'),
+   row:g(row,'height'),type:g(row+' .fr-n','font-size font-weight font-family color'),number:g(av?row+' .stw-w':'#frows .stw-w','font-size font-weight font-family'),
    icon:g(row+' .fr-i svg','width height stroke-width'),hair:g(sec,'border-top-width border-top-style border-top-color'),
    fill:g('#rpanel','background-color background-image'),edge:g('#rpanel','border-top-width border-top-style border-top-color border-top-left-radius box-shadow'),pad:g('#rpanel','padding-left padding-right padding-top'),
    title:g('#rpanel .lsec[data-sec=you]>.lsec-hd>span','font-size font-weight color'),buttons:g('#rpanel #insharm','height border-top-left-radius background-color color')+g('#rpanel #sumhello','height width background-color border-top-left-radius'),
    card:g(av?'#insight .avi-hero':'#start .stbtn','background-color border-top-width border-top-color border-top-left-radius padding-top padding-left')};},[tab,who]);
  if(dark)await t.evaluate(()=>document.getElementById('moonbtn').click());
  const F=await read('field','Derek'),E=await read('field','You'),A=await read('avatar','Derek');F.card=E.card;
- /* the Field's own row shows a word and five dots where ours shows a number; the weight asked of ours is the site row's own 600 */
- const num=A.number;delete A.number;delete F.number;
+ /* CHANGED 2 January 2027: the row's stage word is set as the Field's "moderately impaired" is */
  const off=Object.keys(A).filter(k=>A[k]!==F[k]||/MISSING/.test(A[k]));
- ok(!off.length,(dark?'dark':'light')+': ground, tile, row height, type, icon, hairline, Insight fill, edge, padding, title, buttons and card are the Field\u2019s, '+JSON.stringify(off.map(k=>[k,A[k],F[k]])));
- ok(/font-size:1[45](\.\d+)?px;font-weight:600/.test(num),(dark?'dark':'light')+': the number on a row is the row\u2019s own 600, '+num);
+ ok(!off.length,(dark?'dark':'light')+': ground, tile, row height, type, the stage word, icon, hairline, Insight fill, edge, padding, title, buttons and card are the Field\u2019s, '+JSON.stringify(off.map(k=>[k,A[k],F[k]])));
  await c.close();}
 {const c=await b.newContext({viewport:{width:1920,height:1080},reducedMotion:'reduce'});await c.addInitScript(require('./seed.js').FULL_SIGHT);const t=await open(1920,1080,c);await go(t,'Marcus');
  const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,150)),o={},row=k=>xq('[data-avrow='+k+']'),order=[...document.querySelectorAll('#avrail [data-avrow]')].map(x=>x.dataset.avrow);
-  o.order=order.join();o.seven=[...document.querySelectorAll('#avrail [data-avtile],#avrail [data-avlay]')].length;o.one=new Set([...document.querySelectorAll('#avrail [data-avtile],#avrail [data-avlay]')].map(x=>Math.round(x.getBoundingClientRect().top))).size;
+  o.order=order.join();o.seven=[...document.querySelectorAll('#avrail [data-avtile],#avrail [data-avlay]')].length;o.one=['[data-avtile]','[data-avlay]'].map(q=>new Set([...document.querySelectorAll('#avrail '+q)].map(x=>Math.round(x.getBoundingClientRect().top))).size).join();
   const fig=[...document.querySelectorAll('#avfig [data-avfld]')].map(x=>x.getBoundingClientRect()),seat=b=>xq('#avfig [data-avseat="'+b+'"]').getBoundingClientRect(),mid=q=>q.top+q.height/2,F=xq('#avfig').getBoundingClientRect();
   o.where=fig.length===4&&fig.slice(0,2).every(q=>mid(q)<mid(seat('Crown'))&&q.top>=F.top-.5)&&fig.slice(2).every(q=>mid(q)>mid(seat('Root'))&&q.bottom<=F.bottom+.5);
   o.cards=[];for(const [k,names] of [['above',['Sol Star','Stellar Gateway']],['below',['Earth Star','Gaia Gateway']]]){xhit(row(k));await nap();const card=()=>{const e=xq('#rdrill .rd-card .ad-nm');return e&&e.offsetHeight>0?e.textContent:'';};o.cards.push(card()===names[0]);
@@ -263,7 +307,7 @@ for(const [w,h,dark] of [[1920,1080,false],[1920,1080,true]]){const c=await b.ne
   xhit(row('above'));await nap();xhit('#rdx');await nap();o.shut=AV.fld===null&&row('above').getAttribute('aria-expanded')==='false'&&!!xq('#insight .avi-hero')&&xq('#insight').offsetHeight>0;
   xhit(row('above'));await nap();xhit(row('Heart'));await nap();o.other=AV.fld===null&&!xq('#rdrill .rd-card')&&xq('.avi-nm').textContent==='Heart';return o;});
  ok(r.order==='whole,above,Crown,3rd Eye,Throat,Heart,Solar,Sacral,Root,below','one row above the crown and one below the root, '+r.order);
- ok(r.seven===7&&r.one===1,'seven tiles in one row at 1920, '+JSON.stringify([r.seven,r.one]));
+ ok(r.seven===7&&r.one==='1,1','four tiles in their row and three in theirs, '+JSON.stringify([r.seven,r.one]));
  ok(r.where,'the figure holds two points above the crown and two below the root, inside the picture');
  ok(r.cards.every(x=>x),'a row or a point opens the app\u2019s own card for it, and their rows show no number, '+JSON.stringify(r.cards));
  ok(r.shut&&r.other,'Close and any other press put it down and Insight comes back, '+JSON.stringify([r.shut,r.other]));
@@ -279,35 +323,38 @@ console.log('=== one feeling a panel, seven rows, no stripes ===');
 {const c=await b.newContext({viewport:{width:1440,height:900}}),t=await open(1440,900,c),bad=[],got={},three=[];
  for(const n of ['Marcus','Ana','Gordon','Tomas']){await go(t,n);
   const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,60)),out=[];xhit('[data-avtile=avatar]');for(const s of ['be','rel']){xhit('[data-avway='+s+']');await nap();const R=xq('.avr-rows').getBoundingClientRect(),seen=[...document.querySelectorAll('#avrail [data-avrow]')].filter(x=>{const q=x.getBoundingClientRect();return q.height>=44&&q.top>=R.top-1&&q.bottom<=R.bottom+1;}).length;out.push(['rows',s,seen]);out.push(['three',s,new Set([...document.querySelectorAll('#avrail .avr-sub')].map(x=>Math.round(x.getBoundingClientRect().top))).size,document.querySelectorAll('#avrail .avr-sub').length]);}
-   for(const k of [null].concat(BANDS)){if(k){xhit('[data-avrow="'+k+'"]');await nap();}const L=[...document.querySelectorAll('.avi-ns span')].map(x=>x.textContent),bt=(xq('.avi-bt')||{}).textContent||'',arc=(xq('.avf-lnk span')||{}).textContent||'';out.push([k||'Whole',L[1]||'',bt,arc]);if(k){xhit('[data-avrow="'+k+'"]');await nap();}}return out;});
-  for(const x of r){if(x[0]==='three'){if(x[2]!==1||x[3]!==3)three.push([n,...x]);continue;}if(x[0]==='rows'){if(x[2]!==10)bad.push([n,...x]);continue;}const w=(x[2].match(/^Release the (\w+)$/)||[])[1]||'';if(x[1].toLowerCase()!==w||x[3]&&x[3].toLowerCase()!==w)bad.push([n,...x]);if(x[0]==='Whole')got[n]=x[1]+'/'+x[2];}}
+   for(const k of [null].concat(BANDS)){if(k){xhit('[data-avrow="'+k+'"]');await nap();}const fl=(xq('[data-avlink=feeling] b')||{}).textContent||'',at=xq('.avi-bt[data-avin]'),cf=at?BY[+at.dataset.avin].cf:'',bt=(xq('.avi-bt')||{}).textContent||'',arc=(xq('.avf-lnk span')||{}).textContent||'';out.push([k||'Whole',fl,bt,arc,cf?insNoun(cf):'']);if(k){xhit('[data-avrow="'+k+'"]');await nap();}}return out;});
+  for(const x of r){if(x[0]==='three'){if(x[2]!==1||x[3]!==3)three.push([n,...x]);continue;}if(x[0]==='rows'){if(x[2]!==10)bad.push([n,...x]);continue;}const w=(x[2].match(/^Release the (\w+)$/)||[])[1]||'';/* CHANGED 2 January 2027: Releasing shows the chain from the address the button opens, so where the button names no feeling the
+   chain names that address's own */
+   if(x[1].toLowerCase()!==(w||x[4])||x[3]&&x[3].toLowerCase()!==w)bad.push([n,...x]);if(x[0]==='Whole')got[n]=x[1]+'/'+x[2];}}
  ok(!three.length,'Warrior, Creator and Leader stand in one row, '+JSON.stringify(three.slice(0,3)));
- ok(!bad.length&&got.Ana==='Fear/Release the fear'&&got.Tomas==='Shame/Release the shame'&&got.Gordon==='/Start the release','the top, the button and the arcs name one feeling or none, and all seven rows stand in sight at 1440 by 900, '+JSON.stringify(got)+' '+JSON.stringify(bad));
+ ok(!bad.length&&got.Ana==='Fear/Release the fear'&&got.Tomas==='Shame/Release the shame'&&/\/Start the release$/.test(got.Gordon),'the top, the button and the arcs name one feeling, and all seven rows stand in sight at 1440 by 900, '+JSON.stringify(got)+' '+JSON.stringify(bad));
  /* while the color turns, two rows of the ground may not disagree: the biggest step between a row and the next, down its left edge */
  const step=await t.evaluate(async()=>{xhit('[data-avway=rel]');await new Promise(r=>setTimeout(r,2500));xhit('[data-avway=be]');let top=0;const cv=xq('#avsf'),g=cv.getContext('2d');for(let i=0;i<14;i++){await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const H=cv.height,d=g.getImageData(4,0,16,H).data,m=[];for(let y=0;y<H;y++){let s=0;for(let x=0;x<16;x++)s+=d[(y*16+x)*4+2];m.push(s/16);}for(let y=1;y<H;y++)top=Math.max(top,Math.abs(m[y]-m[y-1]));}return top;});
  ok(step<3,'no stripe crosses the center while the side turns, the biggest step between two rows is '+step.toFixed(2));await c.close();}
-console.log('=== a number on every row, and no card on its own ===');
+console.log('=== a stage on every row, and no card on its own ===');
 /* design's check 2. The owner, 31 December: "I see the cute little designs, but I don't know what my progress is or what these say" */
 {const c=await b.newContext({viewport:{width:1440,height:900}}),t=await open(1440,900,c);await go(t,'Ana');
- const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,80)),o={rows:[],bare:[]},read=()=>({n:(xq('.avi-ns b')||{}).textContent,ab:(xq('.avi-ab')||{}).textContent||'',more:!!xq('#insrd>h2,#insrd>.avi-q,#insrd>.avi-low,#insrd>.avi-go')});
+ const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,80)),o={rows:[],bare:[]},read=()=>({n:(xq('.avi-num')||{}).textContent,w:(xq('.avi-word')||{}).textContent||'',more:!!xq('#insrd>h2,#insrd>.avi-q,#insrd>.avi-low,#insrd>.avi-go')});
   xhit('[data-avtile=avatar]');xhit('[data-ava=whole]');xhit('[data-avway=be]');await nap();o.art=document.querySelectorAll('#avrail .avr-seats canvas').length;
-  for(const k of BANDS){const w=(xq('[data-avrow="'+k+'"] .avr-e')||{}).textContent||'';xhit('[data-avrow="'+k+'"]');await nap();const q=read();o.rows.push([k,w,q.n,q.ab]);if(!q.more)o.bare.push(k);xhit('[data-avrow="'+k+'"]');}
+  for(const k of BANDS){const w=(xq('[data-avrow="'+k+'"] .avr-e')||{}).textContent||'';xhit('[data-avrow="'+k+'"]');await nap();const q=read();o.rows.push([k,w,q.n,q.w]);if(!q.more)o.bare.push(k);xhit('[data-avrow="'+k+'"]');}
   for(const k of ['Warrior','Creator','Leader']){xhit('[data-avsubav='+k+']');await nap();if(!read().more)o.bare.push(k);xhit('[data-avsubav='+k+']');}
   for(const k of ['purpose','quest','questions']){xhit('[data-avtile='+k+']');await nap();if(!read().more)o.bare.push(k);}
   const low=xq('.avi-low');o.low=!!low&&low.getBoundingClientRect().height>=44;o.word=!!low&&/^Lowest/.test(low.innerText);o.true=!!low&&o.rows.every(x=>x[0]===low.dataset.avlow||+x[2]>+low.querySelector('b').textContent);
   const tie={key:'refine',h:'',d:'',low:null};avInsFill(tie,{r:{seats:BANDS.map((b,i)=>({ig:i<2?.2:.5}))}},null,true,false);o.tie=tie.low;if(low){const nm=low.dataset.avlow;low.click();await nap();o.opened=AV.open.r===nm&&!!xq('#avrail .avr-open .avr-law');}
   xhit('[data-avtile=avatar]');xhit('[data-avrow=Crown]');await nap();const bt=xq('.avi-bt');o.ask=bt&&bt.textContent;if(bt)bt.click();await nap();o.add=AV.add==='Crown'&&!!xq('#avrail .avr-open .avr-in');return o;});
- ok(!r.art&&r.rows.every(x=>/^\d+$/.test(x[1])&&x[1]===x[2]&&x[3].length>8),'every Becoming row shows the number its press shows and no drawing, and the press says what the point is, '+JSON.stringify(r.rows));
+ /* CHANGED 2 January 2027 (his words: show our stages to be coming as opposed to saying like 46%) */
+ ok(!r.art&&r.rows.every(x=>x[1]&&x[1]===x[3]&&/^\d+$/.test(x[2])),'every Becoming row shows the stage its press shows, no number and no drawing, the number small in Insight, '+JSON.stringify(r.rows));
  ok(!r.bare.length,'no press in Becoming, Boundary, Quest or Refine CQ leaves a card on its own, '+r.bare.join(', '));
  ok(r.low&&r.opened,'Refine CQ shows the point that stands lowest and a press opens it, '+JSON.stringify([r.low,r.opened]));
  ok(r.word&&r.true&&r.tie===null,'that point is called Lowest, it is lower than the other six, and a shared lowest number names nobody, '+JSON.stringify([r.word,r.true,r.tie]));
  ok(r.ask==='Answer it'&&r.add,'Answer it opens Add on the point\u2019s row, '+JSON.stringify([r.ask,r.add]));
- const w=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,80)),bad=[];for(const n of ['Marcus','Ana','Gordon','Tomas']){loadP(PEOPLE.findIndex(x=>x.nm===n));setTab(TAB.INTAKE);renderAvatar();AV_SAY[n]={};xhit('[data-avway=rel]');for(const k of BANDS){xhit('[data-avrow="'+k+'"]');await nap();const q=(xq('.avi-q')||{}).textContent||'',f=(xq('.avi-ns>div:nth-child(2) span')||{}).textContent||'';for(const c of CHILD){const s=insNoun(c.nm);if(s!==f.toLowerCase()&&new RegExp('\\b'+s+'\\b','i').test(q))bad.push([n,k,f,q]);}xhit('[data-avrow="'+k+'"]');}}return bad;});
+ const w=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,80)),bad=[];for(const n of ['Marcus','Ana','Gordon','Tomas']){loadP(PEOPLE.findIndex(x=>x.nm===n));setTab(TAB.INTAKE);renderAvatar();AV_SAY[n]={};xhit('[data-avway=rel]');for(const k of BANDS){xhit('[data-avrow="'+k+'"]');await nap();const q=(xq('.avi-q')||{}).textContent||'',f=(xq('[data-avlink=feeling] b')||{}).textContent||'';for(const c of CHILD){const s=insNoun(c.nm);if(s!==f.toLowerCase()&&new RegExp('\\b'+s+'\\b','i').test(q))bad.push([n,k,f,q]);}xhit('[data-avrow="'+k+'"]');}}return bad;});
  ok(!w.length,'a person\u2019s own words over a release never name another feeling, '+JSON.stringify(w));await c.close();}
 console.log('=== Boundary and the phone header ===');
 {const c=await b.newContext({viewport:{width:390,height:844}}),t=await open(390,844,c);await go(t,'Ana');
  const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,150)),vis=q=>{const e=xq(q);return !!e&&getComputedStyle(e).display!=='none';},o={};o.head=vis('#insharm>.ihz-g')&&vis('#sumhello>.cqi')&&!vis('#insharm>svg:not(.ihz-g)')&&!vis('#sumhello>svg:not(.cqi)');xhit('[data-avtile=purpose]');await nap();o.term=(xq('.avi-q')||{}).textContent||'';o.bt=(xq('.avi-bt')||{}).textContent||'';return o;});
- const g=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,200)),o=[];xhit('[data-avtile=avatar]');for(const s of ['be','rel']){xhit('[data-avway='+s+']');for(const k of BANDS){if(xq('[data-avrow="'+k+'"]').getAttribute('aria-expanded')!=='true')xhit('#avfig [data-avseat="'+k+'"]');await nap();const e=xq('.avf-nm'),R=xq('#avfig').getBoundingClientRect(),q=e&&e.getBoundingClientRect(),n=xq('.avi-ns b'),z=xq('.avf-lnk span:not(.avf-nm)'),y=z&&z.getBoundingClientRect();o.push([s,k,!!q&&q.left>=R.left&&q.right<R.left+R.width/2&&(!y||q.right<y.left),e&&e.textContent,AV_OF[k].nm+(n&&n.textContent)]);}}return o;});
+ const g=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,200)),o=[];xhit('[data-avtile=avatar]');for(const s of ['be','rel']){xhit('[data-avway='+s+']');for(const k of BANDS){if(xq('[data-avrow="'+k+'"]').getAttribute('aria-expanded')!=='true')xhit('#avfig [data-avseat="'+k+'"]');await nap();const e=xq('.avf-nm'),R=xq('#avfig').getBoundingClientRect(),q=e&&e.getBoundingClientRect(),E=computeSeen().seats[BANDS.indexOf(k)],z=xq('.avf-lnk span:not(.avf-nm)'),y=z&&z.getBoundingClientRect();o.push([s,k,!!q&&q.left>=R.left&&q.right<R.left+R.width/2&&(!y||q.right<y.left),e&&e.textContent,AV_OF[k].nm+avmPct(s==='be'?E.ig:E.weight)]);}}return o;});
  ok(g.every(x=>x[2]&&x[3]===x[4]),'a point pressed on the phone says its name and its number beside it, '+JSON.stringify(g.filter(x=>!x[2]||x[3]!==x[4])));
  ok(r.head,'the phone Insight wears the desktop drawings');ok(r.term.length>6&&r.bt==='I kept it','Boundary shows their own term and one press, '+JSON.stringify(r));
  await go(t,'You');const z=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,150));xhit('[data-avtile=purpose]');await nap();const u=(xq('.avi-bt')||{}).textContent;return u;});ok(!!z,'an empty record has one press on Boundary, '+z);await c.close();}
