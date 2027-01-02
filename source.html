@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3708 234d27f7f 2027-01-02 00:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v0 a77dff6e0 2027-01-02 00:10"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -128952,7 +128952,7 @@ function avmRefine(st){
   return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','law|'+A.b,avmDisc(k,s?s.ig:0,34,'#FFFFFF')+'<span class="avr-n">'+esc(A.nm)+'</span><span></span>','data-avlaws="'+esc(A.b)+'" aria-expanded="'+on+'"')
    +(on?'<div class="avr-bd">'+SI.filter(function(l){return l.b===A.b;}).map(function(l){
      var rd=!st.r.unread&&lawIn(l.nm), v=Math.max(0,Math.min(10,+S.law[l.nm]||0));
-     return '<div class="avr-law"><span'+unpAttr(l.nm)+'>'+esc(l.nm)+'</span><i role="img" aria-label="'+esc(l.nm)+(rd?', '+v.toFixed(1)+' of 10':', not read yet')+'">'+(rd?'<b style="width:'+(v*10).toFixed(1)+'%;background:'+PAL_FIELD[A.b]+'"></b>':'')+'</i></div>';}).join('')+'</div>':'')+'</div>';}).join('');
+     return '<div class="avr-law"><span'+unpAttr(l.nm)+'>'+esc(l.nm)+'</span><i role="img" aria-label="'+esc(l.nm)+(rd?', '+v.toFixed(1):', not read yet')+'">'+(rd?'<b style="width:'+(v*10).toFixed(1)+'%;background:'+PAL_FIELD[A.b]+'"></b>':'')+'</i></div>';}).join('')+'</div>':'')+'</div>';}).join('');
  return h+'</div></div>';}
 
 /* what stands open in each card the first time it is seen: the first side with a term on it, the main quest, the heart's laws */
@@ -177385,11 +177385,11 @@ var GUIDE={
   {q:'#avrail .avr-lays', ic:'stack', nm:'Layers',
    say:'Energy, Auric and Vital each switch a layer of your figure on or off.'},
   {q:'#avrail .avr-three', ic:'person', nm:'Warrior, Creator, Leader',
-   say:'Press one to see its traits and its goals. All points takes you back.'},
+   say:'Each has its own traits and goals. All points takes you back.'},
   {q:'#avrail .avr-sw', ic:'up', nm:'Becoming and Releasing',
    say:'One is always on. It turns the points, the figure and Insight.'},
   {q:'#avrail .avr-seats', ic:'ring7', nm:'Whole and the seven points',
-   say:'Press one to read it, and to add or take off its tags.'},
+   say:'Each opens where it stands, and its tags go on and off there.'},
   {q:'#avfig', ic:'circle', nm:'Your figure',
    say:'Press a point on the body to read it.'},
   {q:'#sumhello', ic:'ai', nm:'Talk to SeaQ',
@@ -192509,5 +192509,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015867348"></div>
+<div id="eof" hidden data-len="015867335"></div>
 </body></html>
