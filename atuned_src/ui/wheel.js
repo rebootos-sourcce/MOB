@@ -1068,10 +1068,13 @@ const THREAD_NEAR=4;
    address threads) drops to WEB_REST. The thick curves that join the person's
    own saboteurs, complexes and the tiers above keep WEB_OWN, so what is theirs
    stands out of the web. A picked chain takes neither. */
-const WEB_REST=0.15, WEB_OWN=0.5;
+const WEB_REST=0.05, WEB_OWN=0.22;
+/* QUIETER AGAIN, 2 January. His words: "what's going on with those lines in the back of my field? ... more transparent?"
+   A line at rest can still be touched, so the floor under which a line is gone follows the resting strength down. */
+const WEB_SEEN=WEB_REST/3;
 function threadAt(x,y,semantic){
  for(var i=PUL.length-1;i>=0;i--){var p=PUL[i];
-  if(!(p.a>0.05))continue;
+  if(!(p.a>WEB_SEEN))continue;
   var near=THREAD_NEAR+(p.w||1)/2, ax=p.x0, ay=p.y0;
   for(var k=1;k<=12;k++){var u=k/12, bx, by;
    if(p.qx!==undefined){bx=(1-u)*(1-u)*p.x0+2*(1-u)*u*p.qx+u*u*p.x1; by=(1-u)*(1-u)*p.y0+2*(1-u)*u*p.qy+u*u*p.y1;}
