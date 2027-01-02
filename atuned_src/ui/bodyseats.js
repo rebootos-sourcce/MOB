@@ -162,8 +162,10 @@ function bmDrawBar(g){
   [0,1].forEach(function(v){
    var P=BM.pan[v], dir=v?1:-1; if(bmPZoomed(P)||on<=0)return;
    var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*w/2,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
-   var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
-   page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[2][0],pts[2][1]);
+   /* CHANGED 2 January: the even rows left a short slanted tick beside each name. Out, then down, then in: right angles */
+   if(plain)pts=[[cx+dir*(w/2-4),q.at],[cx+dir*(half+8),q.at],[cx+dir*(half+8),at[1]],[at[0]-dir*3.5,at[1]]];
+   var len=0;for(var k=1;k<pts.length;k++)len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);
+   page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(var j=1;j<pts.length;j++)g.lineTo(pts[j][0],pts[j][1]);
    g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(c,a);g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);});
   var hot=BMHOTSEAT===m.k||PMPICK===m.k;
   BM.pills[m.k]={x:x0,y:q.at-BMPILLH/2,w:w,h:BMPILLH};
@@ -225,7 +227,7 @@ function bmDrawPoints(g,v){
    the centre it passes through, at the same five steps the page names in words (BMFLOW, off what the centre lets
    through), so picture and words agree:
      open                  smooth and whole
-     mildly impaired       ragged, in the centre's colour
+     mildly impaired       ragged, in the cord's own colour
      moderately impaired   more ragged
      heavily impaired      ragged and broken into pieces
      blocked               the line stops, with a gate across the break
@@ -263,7 +265,9 @@ function bmStrand(g,P,C,width,col,seed){
  runs.forEach(function(r){
   if(r.p.length<2)return;
   var c=C[r.k], whole=!c.rag, Q=whole?r.p:bmRagged(r.p,c.rag,px,seed+r.k*31);
-  var ink=whole?(typeof col==='function'?col(c.y):col):bmMix(bmSeatC(c.b),[255,255,255],.12);
+  /* EVERY CORD KEEPS ITS OWN COLOUR, 2 January: it took the centre's colour where squeezed, so left and right could not
+     be told apart just where it mattered. Ragged, thin and dim say squeezed */
+  var ink=col;
   /* a squeezed stretch is thinner and dimmer */
   var thin=.5+.5*c.pass, dim=.55+.45*c.pass;
   if(c.dash)g.setLineDash([c.dash[0]*px,c.dash[1]*px]);
@@ -272,12 +276,11 @@ function bmStrand(g,P,C,width,col,seed){
   bmLine(g,Q,(whole?width:width*.75)*thin*px,bmRgba(ink,dim));
   g.setLineDash([]);});
  g.restore();}
-/* the centre channel, sushumna: Root centre to Crown centre, each stretch in its centre's colour */
+/* the centre channel, sushumna: Root centre to Crown centre, white all the way */
 function bmDrawSpine(g,L,ox){
  var C=bmChan(L), top=PMYP.crown, bot=PMYP.root, P=[], i;
  for(i=0;i<=90;i++)P.push([ox,top+(bot-top)*i/90]);
- var hue=function(y){return bmMix(bmSeatC(C[bmChanOf(C,y)].b),[255,255,255],.3);};
- bmStrand(g,P,C,3.6,hue,3);}
+ bmStrand(g,P,C,3.6,BMSUS,3);}
 /* the gate: where a centre is blocked, two marks close in on the break from each side. No words and no number: the chip
    on the same height carries it */
 function bmDrawGates(g,L,ox){

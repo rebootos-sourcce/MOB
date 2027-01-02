@@ -347,7 +347,8 @@ try{
     waits, up to 8 s, for the same measure the check below takes; a canvas
     that never gets there still fails it below, with its numbers. */
  await sp.waitForFunction(()=>{const r=compute(),cx=BM.cv.getContext('2d');
-  return BMG.masks.every(k=>{const px=bmMaskRead(k,r).px; let bone=0;
+  /* CHANGED 2 January, owner: no squares without a meaning, so a mask's squares show when it is pointed at */
+  return BMG.masks.every(k=>{const px=bmMaskRead(k,r).px; let bone=0; BM.hoverMask=k.nm; BM.dirty=true; bmDraw(0);
    px.forEach(x=>{const s=bmW2S(x.p.x,x.p.y),d=cx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
     if(d[0]>90&&d[0]>=d[2]+12)bone++;});
    return bone>=px.length*0.5;});},null,{timeout:8000,polling:200}).catch(()=>{});
@@ -379,6 +380,7 @@ try{
     all8.forEach(d=>{const o=nb(x,d);if(o!==undefined&&o!==x.c&&(x.c>=0||o>=0))bad.push(k.nm+' '+x.c+' touches '+o);});
     if(x.c<0&&side.some(d=>nb(x,d)===-1))bad.push(k.nm+' two loose pixels touch');});
    /* the drawn pixels reach the canvas: bone, warm over cool */
+   BM.hoverMask=k.nm;BM.dirty=true;bmDraw(0);
    let bone=0;rd.px.forEach(x=>{const s=bmW2S(x.p.x,x.p.y),d=cx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
     if(d[0]>90&&d[0]>=d[2]+12)bone++;});
    const say=[...BM.sv.querySelectorAll('[data-bmmask="'+k.nm+'"] title')].map(t=>t.textContent);
