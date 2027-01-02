@@ -381,6 +381,32 @@ async function quest(browser) {
   await p.cx.close();
 }
 
+/* THE JOURNAL, 2 January: the same band in SeaQ's column, nothing moving on a press, and Today or the Bank it
+   lies on taken out of sight rather than drawn through it */
+async function journal(browser, w, h) {
+  g(w + ' by ' + h + ': the five on the Journal');
+  const p = await open(browser, w, h);
+  await p.evaluate(() => { setTab(TAB.REFLECT); render(); }); await p.waitForTimeout(1500);
+  const at = () => p.evaluate(() => JSON.stringify(['srcface'].map(i => document.getElementById(i)).concat(document.querySelector('.st-qrl'))
+    .map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top + document.body.scrollTop), Math.round(r.width)]; })));
+  const band = () => p.evaluate(() => { const b = document.getElementById('fvband'); if (!b) return null; const row = document.querySelector('.st-qrl').getBoundingClientRect();
+    const q = b.querySelector('p'), under = [];
+    b.querySelectorAll('p,button').forEach(e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (r.bottom > innerHeight || !b.contains(t)) under.push(e.textContent.slice(0, 20)); });
+    return { below: b.getBoundingClientRect().top >= row.bottom, under, line: q.textContent, rows: Math.round(q.offsetHeight / parseFloat(getComputedStyle(q).lineHeight)),
+      tall: [...b.querySelectorAll('button')].map(x => x.offsetHeight) }; });
+  for (const k of Object.keys(IDS)) {
+    const a = await at(); await press(p, k); await p.waitForTimeout(600); const z = await at(), b = await band();
+    ok(a === z, k + ': SeaQ and the row do not move on a press: ' + a + ' ' + z);
+    ok(!!b && b.below && !b.under.length && b.line.length > 0 && b.rows <= 2 && b.tall.every(x => x >= 44),
+      k + ': the line and the choices stand under the row, in two rows, with nothing over them: ' + J(b));
+    await press(p, k); await p.waitForTimeout(300);
+  }
+  const said = await p.evaluate(() => HUB_AV7.reduce((o, a) => o.concat(a.q), [HUB_AV7_VISION]).filter(q => !srcLineOk(q, { kind: 'reading' })));
+  ok(said.length === 0, 'every written question of the avatar talk is shown, not held blank: ' + J(said));
+  ok(!p.errs.length, 'no page error: ' + p.errs.join(' | '));
+  await p.cx.close();
+}
+
 (async () => {
   const browser = guardBrowser(await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] }));
   try {
@@ -391,6 +417,8 @@ async function quest(browser) {
     if (!process.env.KEEPS) for (const [w, h] of [[1366, 768], [1280, 720]]) {
       try { const p = await open(browser, w, h); await threeGaps(p); await p.cx.close(); } catch (e) { ok(false, w + ': ' + String(e.message).split('\n')[0]); } }
     if (!process.env.KEEPS) try { await colours(browser); } catch (e) { ok(false, 'colours: ' + String(e.message).split('\n')[0]); }
+    if (!process.env.KEEPS) for (const [w, h] of [[1440, 900], [390, 844]]) {
+      try { await journal(browser, w, h); } catch (e) { ok(false, w + ' journal: ' + String(e.message).split('\n')[0]); } }
     if (!process.env.KEEPS) try { await quest(browser); } catch (e) { ok(false, 'quest: ' + String(e.message).split('\n')[0]); }
   } finally { await browser.close(); }
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
