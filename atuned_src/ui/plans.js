@@ -80,8 +80,8 @@ function ptLine(r){
    sends the person to Manage billing and prints no figure. */
 function ptPrice(r){
  if(r.price==null)return '<b class="pt-ask">Price on Manage billing</b>';
- var then=r.now?'':planThen(r.k);
- return '<b><em>$'+r.price+'</em> <span>a month</span></b>'+(then?'<small class="pt-then">'+then+'</small>':'');}
+ var under=r.now?[]:planUnder(r.k);
+ return '<b><em>$'+r.price+'</em> <span>a month</span></b>'+under.map(function(t){return '<small class="pt-then">'+esc(t)+'</small>';}).join('');}
 /* 1,200 and not 1200, the way the funnel's own ladder prints it */
 function ptN(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
 
@@ -184,7 +184,7 @@ function planCardsHtml(o){
   var go='';
   if(r.now)go=o.man?'<span class="pt-vh">Your plan</span>'+o.man:'<span class="pt-now">Your plan</span>';
   else if(shut||(r.up&&!pay))go='<span class="pt-now pt-shut">'+esc(soon)+'</span>';
-  else if(r.up)go='<button class="btn'+(r.k==='one'?' pri':'')+'" type="button" data-ptier="'+esc(r.k)+'" aria-label="Move to '+esc(r.nm)+'">'+esc(r.nm)+'</button>';
+  else if(r.up)go='<button class="btn'+(r.k==='one'?' pri':'')+'" type="button" data-ptier="'+esc(r.k)+'" aria-label="Move to '+esc(r.nm)+(planThen(r.k)?esc(', $'+r.price+' a month. '+planThen(r.k)):'')+'">'+esc(r.nm)+'</button>';
   h+='<div class="pt-row'+(r.now?' on':'')+(r.k==='one'?' pick':'')+(shut?' shut':'')+'" role="listitem" data-pt="'+esc(r.k)+'"'+(r.now?' aria-current="true"':'')+'>'
    +'<div class="pt-who"><div class="pt-nm"><span class="tipu" tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(r.nm)+'</span>'
      +'</div><span class="pt-d pt-vh" id="'+did+'">'+esc(line)+'</span></div>'
@@ -319,6 +319,8 @@ function planTiersCss(){
   '.pt-list .pt-pr b{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:13px;font-weight:var(--w-text);color:var(--mid)}',
   '.pt-list .pt-pr em{font-style:normal;font-family:var(--num);font-size:44px;line-height:1.1;font-weight:500;color:var(--ink)}',
   '.pt-list .pt-then{display:block;text-align:center;font-size:13px;line-height:18px;color:var(--mid);text-wrap:balance}',
+  /* two lines under tier one only: every price then starts at the top of the shared row, so the three figures stay level */
+  '.pt-list:has(.pt-then) .pt-pr{align-self:start}',
   '.pt-list .pt-pr .pt-ask{min-height:48px;align-items:center}',
   '.pt-list .pt-li{list-style:none;margin:0;padding:8px 0 0;justify-self:stretch;align-content:start;display:grid;border-top:1px solid var(--edge)}',
   '.pt-list .pt-li li{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;line-height:1.35;color:var(--ink);border-radius:8px}',

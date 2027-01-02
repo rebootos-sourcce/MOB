@@ -508,6 +508,9 @@ if(typeof document!=='undefined'){
   /* a ring colour each while its setup is open (the team's pick off the seat colours, which both lights carry) */
   '#stcd-thread{--fb-c:var(--eye)}#stqrlaunch{--fb-c:var(--root)}#stcd-avatar{--fb-c:var(--solar)}#stcd-ritual{--fb-c:var(--heart)}#stcd-audio{--fb-c:var(--throat)}',
   '.st-qrl>.st-qrl-btn[data-set][data-open="1"]>.fb-ring{stroke:var(--fb-c);stroke-width:2.5;stroke-dasharray:none}',
+  /* the part's own colour was picked against a white page: throat blue on the indigo page all but vanished
+     round the headphones. On a page colour the pressed ring takes the page's ink */
+  'body.sc-on .st-qrl>.st-qrl-btn[data-set][data-open="1"]>.fb-ring{stroke:var(--sc-ink)}',
   '#fvband{position:absolute;bottom:calc(100% + var(--fv-g,15px));left:50%;transform:translateX(-50%);z-index:5;width:min(720px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:var(--fv-g,15px);text-align:center;color:var(--ink)}',
   '#fvband>p{margin:0;font-size:20px;line-height:28px;font-weight:500}',
   '#fvband>div{display:flex;justify-content:center;gap:16px;width:100%}',

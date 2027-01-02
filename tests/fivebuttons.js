@@ -361,6 +361,19 @@ async function colours(browser) {
     });
     ok(c.on && c.words.length > 0 && c.line >= 4.5 && c.words.every(x => x >= 4.5) && c.edge.every(x => x >= 3), 'on ' + word + ' the line and the choices read at 4.5 to 1 with an edge to each: ' + J(c));
   }
+  /* the ring round the pressed button, on all seven: against the button it sits in and the page around it */
+  for (const word of ['red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet']) {
+    await say(p, 'make the screen ' + word); await p.waitForTimeout(500);
+    await p.evaluate(() => { FV.band = null; fvPaint(); });
+    await press(p, 'audio'); await p.mouse.move(2, 2); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.waitForTimeout(600);
+    const c = await p.evaluate(() => {
+      const rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), lum = s => rgb(s).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+      const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round((Math.max(x, y) + .05) / (Math.min(x, y) + .05) * 100) / 100; };
+      const b = document.getElementById('stcd-audio'), s = getComputedStyle(b.querySelector('.fb-ring')).stroke;
+      return { open: b.getAttribute('data-open'), stroke: s, on: ratio(s, getComputedStyle(b).backgroundColor), page: ratio(s, getComputedStyle(document.body).backgroundColor) };
+    });
+    ok(c.open === '1' && c.on >= 3 && c.page >= 3, 'on ' + word + ' the pressed ring shows at 3 to 1: ' + J(c));
+  }
   await p.cx.close();
 }
 

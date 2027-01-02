@@ -8,6 +8,8 @@ const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(root,
 let n = 0, fails = 0;
 const ok = (c, m) => { n++; if (!c) fails++; console.log((c ? '  ok    ' : '  FAIL  ') + m); };
 const J = JSON.stringify;
+/* the order he ruled: the full price, the thank you, what is paid */
+const ORDER = /\$19\.99 a month\.? 30% off for alpha, as a thank you\.? You pay \$13\.99 a month for your first year\./, flat = t => t.replace(/\s+/g, ' ');
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
 
 async function app(browser, srv) {
@@ -67,7 +69,18 @@ async function site(browser, name, price) {
     {
       const srv = { price: true, asked: 0, checkouts: 0 }, p = await app(browser, srv);
       const s = await store(p), w = await wall(p);
-      for (const [nm, t] of [['store', s], ['paywall', w]]) ok(/\$13\.99/.test(t) && /Your first year\. Then \$19\.99 a month\./.test(t) && !/\$19\b(?!\.)/.test(t), 'server yes: the ' + nm + ' says 13.99 and what follows it');
+      for (const [nm, t] of [['store', s], ['paywall', w]]) ok(ORDER.test(flat(t)) && !/\$19\b(?!\.)/.test(t), 'server yes: the ' + nm + ' says 19.99 a month, then the 30% line, then what is paid');
+      for (const [nm, sel, open] of [['store', '#shop', () => p.evaluate(() => { shopShut(); shopOpen(); })], ['paywall', '#paywall', () => p.evaluate(() => { shopShut(); paywallOpen(null, null); })]]) {
+        await open(); await p.waitForTimeout(900);
+        const c = await p.evaluate(q => {
+          const root = document.querySelector(q), cards = [...root.querySelectorAll('[data-pt]')];
+          const big = cards.map(x => x.querySelector('.pt-pr em, .pw-pr .pw-num')), buy = root.querySelector('[data-ptier="one"], [data-pwbuy="one"]');
+          return { big: big.map(x => x.textContent), tops: big.map(x => Math.round(x.getBoundingClientRect().top)), label: buy && buy.getAttribute('aria-label') };
+        }, sel);
+        ok(c.big[1] === '$19.99' && Math.max(...c.tops) - Math.min(...c.tops) <= 1, nm + ': 19.99 is the big figure and the three prices are level: ' + J(c));
+        ok(/\$19\.99 a month\. 30% off for alpha, as a thank you\. You pay \$13\.99 a month for your first year\./.test(c.label || ''), nm + ': the button says both figures: ' + c.label);
+      }
+      await p.evaluate(() => { paywallClose(); shopOpen(); });
       await press(p);
       ok(srv.checkouts === 1, 'what is shown is current, so checkout is asked: ' + srv.checkouts);
       srv.price = false; const said = await press(p);
@@ -78,7 +91,8 @@ async function site(browser, name, price) {
     }
     for (const name of ['buy.html', 'terms.html', 'faq.html']) {
       for (const price of [false, 404]) { const r = await site(browser, name, price); ok(r.asked === 1 && /19/.test(r.t) && !/19\.99|13\.99/.test(r.t), name + ' server ' + price + ': 19 and neither new figure'); }
-      const r = await site(browser, name, true); ok(/13\.99/.test(r.t) && /19\.99/.test(r.t) && /first year/i.test(r.t), name + ' server yes: 13.99 for the first year, then 19.99');
+      const r = await site(browser, name, true), t = flat(r.t).replace(/ dollars/g, '').replace(/(19\.99|13\.99)/g, '$$$1').replace(/\$\$/g, '$$');
+      ok(ORDER.test(t), name + ' server yes: 19.99 a month, then the 30% line, then what is paid');
     }
   } finally { await browser.close(); }
   console.log('\n===== ' + (n - fails) + ' passed, ' + fails + ' failed =====');

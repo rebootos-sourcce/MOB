@@ -217,7 +217,7 @@ td:first-child{color:var(--ink);font-weight:600}
  if(location.hostname!=='atuned.world'||!window.fetch)return;
  fetch('https://atuned-api.lance-o-powell.workers.dev/v1/price').then(function(r){return r.ok?r.json():null;}).then(function(j){
   if(!j||j.alpha!==true)return;
-  document.getElementById('price-one').textContent='Tier 1, 19.99 dollars a month. As an alpha tester you pay 13.99 dollars a month for your first year, then 19.99 dollars a month.';
+  document.getElementById('price-one').textContent='Tier 1, 19.99 dollars a month. 30% off for alpha, as a thank you. You pay 13.99 dollars a month for your first year.';
  }).catch(function(){});
 })();
 </script>

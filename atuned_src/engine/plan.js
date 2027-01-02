@@ -394,9 +394,14 @@ const PLAN_ALPHA_PRICE={full:19.99, first:13.99};
 var PLAN_ALPHA=false;
 function planAlpha(on){
  if(!PLAN_ONE_PLAN)return;
- PLAN_ALPHA=on===true; PLAN_PRICE.one=PLAN_ALPHA?PLAN_ALPHA_PRICE.first:19;}
-/* the plain words beside the button, or '' */
-function planThen(k){ return PLAN_ALPHA&&k==='one'?'Your first year. Then $'+PLAN_ALPHA_PRICE.full+' a month.':''; }
+ PLAN_ALPHA=on===true; PLAN_PRICE.one=PLAN_ALPHA?PLAN_ALPHA_PRICE.full:19;}
+/* THE ORDER ON A CARD, 2 January, after he saw 13.99 in the big figure and asked why tier one was not 19.99. His
+   words: "show the price at $20 or 19.99 or whatever it is, and then just say 30% off". So the big figure is the
+   full price and these two lines go under it, in this order */
+const PLAN_ALPHA_SAYS=['30% off for alpha, as a thank you','You pay $'+PLAN_ALPHA_PRICE.first+' a month for your first year.'];
+function planUnder(k){ return PLAN_ALPHA&&k==='one'?PLAN_ALPHA_SAYS.slice():[]; }
+/* the same two as one sentence pair, for a button's spoken label */
+function planThen(k){ return planUnder(k).join('. '); }
 /* TALKING TIME, in minutes a month. The server counts it and refuses past it
    (reboot-os, src/talk.js); these are the two figures a card may promise, and
    they are typed once, here. 30 on free is the team's pick. */
