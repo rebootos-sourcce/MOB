@@ -2441,10 +2441,10 @@ function bmRestPaint(r,host){
  var h='', ids=[];
  var eye=function(t){return '<div class="cp-ey pm-eye"><span>'+t+'</span></div>';};
  if(seat)BM.chanSel=BM.merSel=null;
- var lv=BM.ov.on.sup?'sup':BM.ov.on.hy?'hy':BM.ov.on.cx?'cx':null;
+ var who=bmSpeaks(), lv=(who==='sup'||who==='hy'||who==='cx')?who:null;
  /* A PATTERN LAYER ANSWERS TOO, 2 January: what it is, what it does, what feeds it, one thing to do, and plainly
     when there is none */
- if(!seat&&!BM.chanSel&&(lv||BM.ov.on.masks)){
+ if(!seat&&!BM.chanSel&&(lv||who==='masks')){
   var say=function(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1).replace(/\.?$/,'.');};
   var and=function(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a.join('');};
   if(lv){
@@ -2483,22 +2483,34 @@ function bmRestPaint(r,host){
     if(ring.length>1)h+=eye('Also worn')+'<div class="bm-nx">'+ring.slice(1,3).map(function(x){return '<button type="button" data-restmask="'+esc(x.nm)+'"><span>'+esc(maskSay(x.nm))+'</span></button>';}).join('')+'</div>';}
    h+='</div>';
   }
+ }else if(who==='sab'&&!seat){
+  var sl=(r.sabs||[]).slice().sort(function(a,b){return b.w-a.w;}), so=sl.filter(function(y){return y.nm===BM.sabPick;})[0]||sl[0];
+  h='<div class="bm-rest" data-rest="sab">'+eye(!so||so===sl[0]?'Your heaviest saboteur':'Saboteur');
+  if(!so)h+='<p class="bm-say">You don\'t have a saboteur running.</p>';
+  else{var sd=SABDEF[KB_KEY(so.nm)];
+   h+='<p class="bm-say">'+esc(so.nm)+'.</p>'+(sd&&sd.q?'<p class="bm-line">\u201c'+esc(sd.q)+'\u201d</p>':'');
+   ids=bmRestIds(leaves(so).map(function(n){return n.i;}));
+   h+=(ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'');
+   var others=sl.filter(function(y){return y!==so;});
+   if(others.length)h+=eye('Also running')+'<div class="bm-nx">'+others.map(function(y){return '<button type="button" data-restsab="'+esc(y.nm)+'"><span>'+esc(y.nm)+'</span></button>';}).join('')+'</div>';}
+  h+='</div>';
  }else
  /* CHANNELS SAY WHICH CORD, WHERE AND WHAT, 2 January, his words: "Channels are showing me that they're impaired,
     but it doesn't tell me anything". The three read one figure at each point; the engine holds none per side */
- if(BM.ov.on.mer&&(BM.merSel||(!BM.ov.on.flow&&!BM.ov.on.nadi))&&!seat){
+ if(BM.ov.on.mer&&(BM.merSel||who==='mer')&&!seat){
   var ML=bmMerLoad(), codes=Object.keys(ML.code).sort(function(a,b){return ML.code[b].q[2]-ML.code[a].q[2];});
   var msel=BM.merSel&&ML.code[BM.merSel.code]?ML.code[BM.merSel.code]:ML.worst;
-  h='<div class="bm-rest" data-rest="mer">'+eye(msel?bmMerName(msel.code):'Meridians');
+  h='<div class="bm-rest" data-rest="mer">'+eye(!msel||msel===ML.worst?'Your most stuck line':'Meridian');
   if(!msel)h+='<p class="bm-say">Nothing is held on these lines.</p>';
   else{var mn=BY[msel.q[3]];
-   h+='<p class="bm-say">Stuck most where '+esc(bmRestNm(mn))+' sits.</p><p class="bm-line">There the line is '+nerve5Of(msel.q[2]).nm+'.</p>';
+   h+='<p class="bm-say">'+esc(bmMerName(msel.code))+'.</p><div class="bm-val">'+nerve5Html(msel.q[2])+'<span>'+esc(nerve5Of(msel.q[2]).nm)+'</span></div>'
+    +eye('What sits there')+'<p class="bm-line">'+esc(bmRestNm(mn))+'.</p>';
    ids=bmRestIds([mn.i]);
    h+=(ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'');
-   var rest=codes.filter(function(c){return c!==msel.code;}).slice(0,3);
-   if(rest.length)h+=eye('Also stuck')+'<div class="bm-nx">'+rest.map(function(c){return '<button type="button" data-restmer="'+c+'"><span>'+bmMerName(c)+'</span><b>'+nerve5Of(ML.code[c].q[2]).nm+'</b></button>';}).join('')+'</div>';}
+   var rest=codes.filter(function(c){return c!==msel.code;}).slice(0,2);
+   if(rest.length)h+=eye('Next')+'<div class="bm-nx">'+rest.map(function(c){return '<button type="button" data-restmer="'+c+'"><span>'+bmMerName(c)+'</span><b>'+nerve5Of(ML.code[c].q[2]).nm+'</b></button>';}).join('')+'</div>';}
   h+='</div>';
- }else if(BM.ov.on.nadi&&(BM.chanSel||!BM.ov.on.flow)&&!seat){
+ }else if(BM.ov.on.nadi&&(BM.chanSel||who==='nadi')&&!seat){
   var L=flSeats().map(function(s){var b=PMBANDS.filter(function(x){return x.k===s.p.k;})[0];return {nm:b.nm,b:b.b,pass:s.pass};});
   var sel=BM.chanSel, c=sel&&BMCORD[sel.k];
   var at=sel?L.filter(function(x){return x.b===sel.b;})[0]:L.slice().sort(function(a,b){return a.pass-b.pass;})[0];
@@ -2556,6 +2568,7 @@ function bmRestPaint(r,host){
  host.querySelectorAll('[data-restpart]').forEach(function(e){e.onclick=function(){BM.restPart=e.getAttribute('data-restpart');insRefresh();};});
  host.querySelectorAll('[data-resthub]').forEach(function(e){e.onclick=function(){BM.lvPick={k:e.getAttribute('data-restlv'),nm:e.getAttribute('data-resthub')};BM.partSel=BM.partHov=null;BM.dirty=true;insRefresh();};});
  host.querySelectorAll('[data-restmask]').forEach(function(e){e.onclick=function(){var nm=e.getAttribute('data-restmask'),m=(BM.r.maskRing||[]).filter(function(x){return x.nm===nm;})[0];if(m){PMPICK=m;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);}};});
+ host.querySelectorAll('[data-restsab]').forEach(function(e){e.onclick=function(){BM.sabPick=e.getAttribute('data-restsab');insRefresh();};});
  host.querySelectorAll('[data-restmer]').forEach(function(e){e.onclick=function(){BM.merSel={code:e.getAttribute('data-restmer')};BM.dirty=true;insRefresh();};});
  host.querySelectorAll('[data-restcord]').forEach(function(e){e.onclick=function(){BM.chanSel={k:e.getAttribute('data-restcord'),b:BM.chanAt};BM.dirty=true;insRefresh();};});
  host.querySelectorAll('[data-restseat]').forEach(function(e){e.onclick=function(){PMPICK=e.getAttribute('data-restseat');BM.dirty=true;insRefresh();render();};});
@@ -3528,7 +3541,8 @@ function bmWire(){
   BM.hoverMaskSab=mh?mh.getAttribute('data-bmmasksab'):null;
   BM.hoverNpath=pk.npath||null;
   var cord=(!pk.place&&!pk.sab&&!ss)?bmChanPick(p[0],p[1]):null;
-  var mline=(!cord&&!pk.place&&!pk.sab&&!ss)?bmMerPick(p[0],p[1]):null;
+  var mline=(!ss&&bmMerMark(p[0],p[1]))||((!cord&&!pk.place&&!pk.sab&&!ss)?bmMerPick(p[0],p[1]):null);
+  if(mline)cord=null;
   if(cord||mline)BM.hoverReg=null;
   var tk=mline?'m'+mline.code+mline.q[3]:cord?'c'+cord.k+cord.b:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:pk.npath?'n'+pk.npath.np.nm:pk.limb?'l'+pk.limb.side+pk.limb.limb+pk.limb.nm:'';
   if(tk!==BM.tipKey){BM.tipKey=tk;
@@ -3551,9 +3565,9 @@ function bmWire(){
   if(D.moved)return;
   /* a press on a cord: the panel answers for that stretch. Ahead of the dial, which would take the press for the part under it */
   if(BM.ov&&BM.ov.on.nadi){var ck=bmPick(p[0],p[1]),cord=(!ck.place&&!ck.sab)?bmChanPick(p[0],p[1]):null;
-   if(cord){rdClose();PMPICK=null;INS_SEL=null;BM.merSel=null;BM.chanSel={k:cord.k,b:cord.b};bmTip(Object.assign(bmChanTip(cord),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
-  if(BM.ov&&BM.ov.on.mer){var mk=bmPick(p[0],p[1]),ml=(!mk.place&&!mk.sab)?bmMerPick(p[0],p[1]):null;
-   if(ml){rdClose();PMPICK=null;INS_SEL=null;BM.chanSel=null;BM.merSel={code:ml.code};bmTip(Object.assign(bmMerTip(ml),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
+   if(cord){rdClose();PMPICK=null;INS_SEL=null;BM.merSel=null;BM.chanSel={k:cord.k,b:cord.b};bmSayTop('nadi');bmTip(Object.assign(bmChanTip(cord),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
+  if(BM.ov&&BM.ov.on.mer){var mk=bmPick(p[0],p[1]),ml=bmMerMark(p[0],p[1])||((!mk.place&&!mk.sab)?bmMerPick(p[0],p[1]):null);
+   if(ml){rdClose();PMPICK=null;INS_SEL=null;BM.chanSel=null;BM.merSel={code:ml.code};bmSayTop('mer');bmTip(Object.assign(bmMerTip(ml),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
   if(bmDialUp(e,p,D))return;
   if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
@@ -4279,9 +4293,21 @@ function bmOvBuild(bar){
  mk(bar,BMOV);}
 /* one press, one switch. Off, a pattern held from that switch is put down,
    the Field's fbUnpin: it would stay lit under a switch that says it is off. */
+/* INSIGHT FOLLOWS THE LAST OVERLAY TURNED ON, and goes back when it is turned off, 2 January: with Flow on, turning on
+   Meridians or Saboteurs left it on Flow. BM.ovSeq is the order they came on */
+var BMSAYS=['sab','cx','hy','sup','masks','mer','nadi','flow'];
+function bmSayTop(k){BM.ovSeq=(BM.ovSeq||[]).filter(function(j){return j!==k;});BM.ovSeq.push(k);}
+function bmSpeaks(){
+ var on=BM.ov.on, seq=(BM.ovSeq||[]).filter(function(k){return on[k];});
+ if(seq.length)return seq[seq.length-1];
+ /* none pressed this visit: what covers the body, then a lone network, then Flow */
+ var k=on.sup?'sup':on.hy?'hy':on.cx?'cx':on.masks?'masks':on.sab?'sab':null;
+ return k||(on.flow?'flow':on.mer?'mer':on.nadi?'nadi':null);}
 function bmOvToggle(k){
  BM.ov.on[k]=!BM.ov.on[k];
- BM.lvPick=BM.partSel=BM.partHov=null;
+ if(BMSAYS.indexOf(k)>=0){BM.ovSeq=(BM.ovSeq||[]).filter(function(j){return j!==k;});
+  if(BM.ov.on[k]){BM.ovSeq.push(k);if(typeof PMPICK==='string')PMPICK=null;BM.chanSel=BM.merSel=null;}}
+ BM.lvPick=BM.partSel=BM.partHov=BM.sabPick=null;
  /* one level at a time, saboteurs among them: putting one on puts the other three down, and a pattern held at
     another level */
  /* masks are a pattern too, one at a time with the four levels, 2 January */
@@ -4631,7 +4657,7 @@ function bmRender(r,host){
  if(!BM.cv||!host.contains(BM.cv))bmBuild(host);
  var who=(typeof CURP!=='undefined')?CURP:null;
  if(BM.who!==who||BM.whoI!==S.who){
-  BM.who=who;BM.whoI=S.who;BM.lvPick=BM.partSel=BM.partHov=null;
+  BM.who=who;BM.whoI=S.who;BM.lvPick=BM.partSel=BM.partHov=BM.sabPick=null;
   /* another person's masks are not this one's filling in */
   BMG.masks.forEach(function(k){k.shown=null;});bmDialReset();}
  BM.r=r; BM.flowC=undefined; bmSabRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
