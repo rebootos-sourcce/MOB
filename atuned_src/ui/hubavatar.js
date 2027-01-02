@@ -126,26 +126,11 @@ function hubAvChoices(x,armed){
  else if(x.step==='stay')go=[turn('Now'),turn('Another day')];
  else go=fvOwnGo();
  return {line:hubAvShort(x),go:go};}
-/* HER LINE CLEARS THE CIRCLE. A line of this talk can take two rows or more, so the row of symbols goes down by
-   what the line needs, never past the foot of the page, and comes back for a short one */
-function hubAvRoom(row){
- var box=document.getElementById('fvband'), face=document.getElementById('srcface'), stage=document.getElementById('stage');
- if(!box||box.getAttribute('data-k')!=='avatar'||!face||!stage||!face.getClientRects().length){if(row.__av){row.style.top=''; row.__av=0;} return false;}
- var f=face.getBoundingClientRect(), r=row.getBoundingClientRect(), rim=window.SrcFace&&SrcFace.rim&&SrcFace.rim();
- /* the glass, and the engraved band round it where it is drawn */
- var foot=f.top+f.height/2+(rim&&rim.on?Math.max(Math.min(f.width,f.height)/2,rim.rf+44):Math.min(f.width,f.height)/2+12);
- var cur=parseFloat(getComputedStyle(row).top)||0, base=window.innerWidth>720?0:parseFloat(FV.top)||0;
- var over=foot+2-box.getBoundingClientRect().top, room=stage.getBoundingClientRect().bottom-r.bottom-8;
- var to=Math.round(Math.max(base,cur+Math.min(over,room)));
- if(Math.abs(to-cur)>1){row.style.top=to+'px'; row.__av=1;}
- return row.__av===1;}
 function hubAvPress(){
  var a=HUB.armed, q=HUB.set, x=a&&a.kind==='set'&&a.k==='av7'&&hubStaged(a)?a:q&&q.k==='av7'&&q.pid===CURP.id&&Date.now()-q.at<=HUB_SET_MS?q:null, line;
  if(x){x.at=Date.now(); line=x.line;}
  else{HUB.armed=null; HUB.set=null; line=hubAvStart(); x=HUB.set;}
  if(!x)return false;
- /* a record loaded after the app opened shows the wordless ring until it is pressed: she is there when she speaks */
- if(typeof stHello==='function')stHello();
  fvMark('avatar'); x.fb='avatar';
  fvShow('avatar',hubAvChoices(x,x===HUB.armed));
  fvSay(line);

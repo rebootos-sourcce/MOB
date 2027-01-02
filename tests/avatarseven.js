@@ -170,6 +170,23 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   const leaked = sent.filter(s => /steady|calm dad|furniture|yell/i.test(s)); ok(!leaked.length, 'nothing they said here was sent anywhere', leaked.slice(0, 3));
   ok(!errs.length, 'no page error', errs);
 
+  console.log('\n=== the circle comes back on any change of profile ===');
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+    const own = await B.newContext({ viewport: { width: W, height: H } }); await own.route(/\.workers\.dev\//, r => r.abort());
+    const n1 = await own.newPage(); n1.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+    await n1.goto(FILE); await n1.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 });
+    const circle = async () => { await n1.waitForTimeout(1200); return n1.evaluate(() => { const f = document.getElementById('srcface'); return { who: CURP.name, w: f ? Math.round(f.getBoundingClientRect().width) : 0 }; }); };
+    await n1.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); render(); });
+    let c = await circle(); const me = c.who; ok(c.w > 300, W + ': a new person has the circle', c);
+    const look = () => n1.evaluate(() => { loadP(8); render(); setTab(TAB.STORY); });
+    await look(); c = await circle(); ok(c.who !== me && c.w > 300, W + ': an example has it', c);
+    await n1.evaluate(() => { const s = document.getElementById('psel'); s.value = '0'; s.dispatchEvent(new Event('change')); setTab(TAB.STORY); });
+    c = await circle(); ok(c.who === me && c.w > 300, W + ': and it is there back on their own record, by the picker', c);
+    await look(); await circle(); await n1.evaluate(() => { hubToYou(); });
+    c = await circle(); ok(c.who === me && c.w > 300, W + ': and back by hubToYou', c);
+    await own.close();
+  }
+
   if (process.argv[2]) {
     const md = rows => rows.map(r => r[0] === 'note' ? '\n*(' + r[1] + ')*\n' : '**' + r[0] + ':** ' + r[1] + '\n').join('\n');
     fs.mkdirSync(process.argv[2], { recursive: true });
