@@ -13396,6 +13396,20 @@ html body.tab-field .lb[aria-pressed="true"]::before{background:#1B1714;border-c
    (rgba 223,204,126) that reads beige on Snow. Snow is the only lighting and has no cream: the
    card is white on the plate with a hairline, and its sticky Back bar fades to the same white. */
 html body #rpanel .rd-card{background:#FFFFFF;border:1px solid rgba(27,23,20,.10);box-shadow:none}
+/* a centre's own flow on its face, Flow on (ui/map.js bmSeatPills) */
+/* the figure sits on the name's line, left of the mark, so the longest word keeps its own line */
+html body .bm-sp .bm-spf{position:absolute;right:28px;top:5px;font-size:12px;line-height:15px;font-weight:700;color:#FFFFFF}
+/* the point flow slows at most */
+html body .bm-sp.bm-worst .bm-spb{box-shadow:0 0 0 2px #FFFFFF}
+/* the Body's panel with nothing picked (ui/map.js bmRestPaint) */
+.bm-rest{display:flex;flex-direction:column;gap:12px}
+.bm-rest .bm-say{margin:0;font-size:19px;line-height:26px;font-weight:600;color:var(--ink)}
+.bm-rest .bm-line{margin:0;font-size:15px;line-height:22px;color:var(--ink)}
+.bm-nx{display:flex;flex-direction:column;gap:6px}
+.bm-nx button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--edge-2);border-radius:12px;background:none;color:var(--ink);font-family:var(--sans);font-size:15px;cursor:pointer}
+.bm-nx button b{margin-left:auto}
+.bm-doors{display:flex;flex-direction:column;gap:6px}
+.bm-doors .stbtn{margin:0;padding-top:8px;padding-bottom:8px;min-height:44px}
 /* A BODY PART'S CARD IS THE PANEL, 2 January (ui/map.js bmRegionDrill): no sheet inside the panel, nothing above
    it, and it fits. The reading it stands over comes back when it is put down. */
 html body.tab-energy #rpanel:has(#rdrill .bm-card) #insight{display:none!important}
