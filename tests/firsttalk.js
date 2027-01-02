@@ -73,11 +73,17 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   await p.context().close(); /* turn=1: a driven browser draws no next step card without it */
   p = await open('?dev=1&turn=1'); await p.setViewportSize({ width: 390, height: 844 });
   await type(p, 'My boss shouted at me in front of everyone today. I was furious and ashamed and I said nothing.'); await type(p, 'save this story'); await type(p, 'yes'); await p.waitForSelector('#fst', { timeout: 30000 }).catch(() => {}); await p.evaluate(() => { setTab(TAB.INTAKE); }); await p.waitForTimeout(1500);
-  const sub = await p.evaluate(() => { const e = [...document.querySelectorAll('.avr-sub,.avr-md')].map(x => [x.offsetHeight, getComputedStyle(x).borderTopStyle, getComputedStyle(x).borderTopLeftRadius]); return e; });
-  ok(sub.length === 5 && sub.every(x => x[0] >= 44 && x[2] === '12px'), 'the five rail buttons are dressed and a finger tall on a phone: ' + JSON.stringify(sub));
-  await p.locator('button:visible', { hasText: /^\s*Summary\s*$/ }).last().click(); await p.waitForTimeout(1200);
-  const rd = await p.evaluate(() => { const e = document.querySelector('#insight .avs-rd'), k = [...e.children].map(x => x.getBoundingClientRect()).filter(r => r.height); return { n: k.length, cut: e.scrollHeight - e.clientHeight, col: k.every((r, i) => !i || r.top >= k[i - 1].bottom - 1), w: Math.round(Math.min(...k.map(r => r.left))), stage: document.querySelector('.mid>.stage').offsetHeight, card: !!document.querySelector('#fst') && document.querySelector('#fst').offsetHeight > 100 }; });
-  ok(rd.n >= 3 && rd.cut <= 1 && rd.col && rd.stage === 0 && rd.card, 'the reading is one column, nothing cut, no empty strip over it, the next step above it: ' + JSON.stringify(rd));
+  /* CHANGED 2 January 2027: the five are the three of .avr-sub and the two halves, Becoming and Releasing, rounded at the new
+     page's corners. The phone's Avatar | Summary switch left with the redraw: the figure, the menu and Insight are one scroll,
+     so the reading is read where it stands, under the menu. It is read on Releasing, where a hard story's words belong */
+  const sub = await p.evaluate(() => [...document.querySelectorAll('#avrail .avr-sub, #avrail [data-avway]')].map(x => [x.offsetHeight, parseFloat(getComputedStyle(x).borderTopLeftRadius)]));
+  ok(sub.length === 5 && sub.every(x => x[0] >= 44 && x[1] >= 12), 'the five rail buttons are dressed and a finger tall on a phone: ' + JSON.stringify(sub));
+  await p.locator('#avrail [data-avway=rel]').click(); await p.waitForTimeout(1200);
+  const rd = await p.evaluate(() => { const e = document.querySelector('#insight #insrd'), R = x => x.getBoundingClientRect(), k = e ? [...e.children].map(R).filter(r => r.height) : [], c = document.querySelector('#fst');
+    return { n: k.length, cut: e ? e.scrollHeight - e.clientHeight : 1e9, col: k.every((r, i) => !i || r.top >= k[i - 1].bottom - 1), gap: e ? Math.round(R(e).top - R(document.getElementById('avrail')).bottom) : 1e9, card: !!c && c.offsetHeight > 100, said: ((document.querySelector('#insight .avi-q') || {}).textContent || '') }; });
+  ok(rd.n >= 3 && rd.cut <= 1 && rd.col && rd.card, 'the reading is one column, nothing cut, the next step still there: ' + JSON.stringify(rd));
+  ok(/boss shouted|furious|said nothing/.test(rd.said), 'and it says their own words back to them: ' + JSON.stringify(rd.said));
+  ok(rd.gap >= 0 && rd.gap <= 200, 'and no empty strip stands between the menu and it: ' + rd.gap);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-avsum.png' });
   /* SUMMARY opens on the person: their words first, no root, archetype or sign before the body, the blueprint last */
   await p.evaluate(() => setTab(TAB.SUMMARY)); await p.waitForTimeout(900);
